@@ -128,6 +128,7 @@ export class Game {
         this.state = GameState.MENU;
         this.lastTime = 0;
         this.gameTime = 0;
+        this.waveNumber = 1;
         this.kills = 0;
         this.raf = 0;
 
@@ -603,6 +604,7 @@ export class Game {
         this.kills = 0;
         this.runCoins = 0;
         this.waveBonus = 0;
+        this.waveNumber = 1;
         this.upgradePity = 0;
         this.upgradeRerolled = false;
         // 个人版：开局立即送一次三选一，第一秒就开始构筑（教学/回放除外）。
@@ -1146,6 +1148,8 @@ export class Game {
         this.enemyDmgMult = dmgMult; // used by enemy projectile spawn
 
         this.currentWave = this._selectWave();
+        this.waveNumber =
+            Math.floor(this.gameTime / CONFIG.WAVE_DURATION) + 1 + (this.waveBonus || 0);
 
         // iter-15: replay playback drives input by replacing
         // `input.getMoveVector` with the recorded vector for the current
@@ -1698,7 +1702,7 @@ export class Game {
         const x = this.player.x + Math.cos(angle) * dist;
         const y = this.player.y + Math.sin(angle) * dist;
         const enemy = new Enemy(x, y, type, hpMult, dmgMult);
-        assignLateSkill(enemy, this.gameTime, frnd);
+        assignLateSkill(enemy, this.waveNumber, frnd);
         if (
             Math.random() <
             Math.min(

@@ -386,17 +386,17 @@ export function registerWeaponClass(_cls) {
 // Enemy
 // ---------------------------------------------------------------------------
 /**
- * 后期小兵机制：3 分钟起获得突击，随后逐步加入散射、锁足法阵和闪现。
+ * 后期小兵机制：第 2 波起获得突击，第 4/6/8 波加入散射、锁足法阵和闪现。
  * 只改变攻击方式，不用纯血量膨胀代替难度；同一小兵最多获得一种额外机制。
  */
-export function assignLateSkill(enemy, gameTime, rng = Math.random) {
-    if (enemy.boss || gameTime < 180) return null;
-    const chance = Math.min(0.7, 0.25 + ((gameTime - 180) / 600) * 0.35);
+export function assignLateSkill(enemy, waveNumber, rng = Math.random) {
+    if (enemy.boss || waveNumber < 2) return null;
+    const chance = Math.min(0.75, 0.25 + (waveNumber - 2) * 0.04);
     if (rng() >= chance) return null;
     const pool = ['dash'];
-    if (gameTime >= 300) pool.push('volley');
-    if (gameTime >= 420) pool.push('snare');
-    if (gameTime >= 600) pool.push('blink');
+    if (waveNumber >= 4) pool.push('volley');
+    if (waveNumber >= 6) pool.push('snare');
+    if (waveNumber >= 8) pool.push('blink');
     enemy.lateSkill = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
     enemy.skillTimer = 0.8 + rng() * 1.6;
     return enemy.lateSkill;
@@ -570,8 +570,9 @@ export class Enemy {
             if (this.fireTimer <= 0 && d < this.type.firingRange) {
                 const ang = Math.atan2(dy, dx);
                 const pspeed = this.type.projectileSpeed || 220;
-                // 5 分钟后远程小兵三连射，10 分钟后五连射，而非只加血量。
-                const shotCount = game.gameTime >= 600 ? 5 : game.gameTime >= 300 ? 3 : 1;
+                // 第 4 波远程小兵三连射，第 8 波五连射，而非只加血量。
+                const waveNumber = game.waveNumber ?? 1;
+                const shotCount = waveNumber >= 8 ? 5 : waveNumber >= 4 ? 3 : 1;
                 game.enemyProjectiles = game.enemyProjectiles || [];
                 for (let i = 0; i < shotCount; i++) {
                     const spread = (i - (shotCount - 1) / 2) * 0.16;
@@ -625,11 +626,12 @@ export class Enemy {
     _updateLateSkill(dt, game, d, tx, ty) {
         this.skillTimer -= dt;
         const moveMult = this.slowTimer > 0 ? 1 - (this.slowPct || 0) : 1;
+        const lateWave = (game.waveNumber ?? 1) >= 8;
 
         if (this.lateSkill === 'dash') {
             if (this.skillActive > 0) {
                 this.skillActive -= dt;
-                const speed = game.gameTime >= 600 ? 500 : 420;
+                const speed = lateWave ? 500 : 420;
                 this.x += Math.cos(this.skillAngle) * speed * moveMult * dt;
                 this.y += Math.sin(this.skillAngle) * speed * moveMult * dt;
                 return true;
@@ -642,7 +644,7 @@ export class Enemy {
             }
         } else if (this.lateSkill === 'volley') {
             if (this.skillTimer <= 0 && d < 560) {
-                const count = game.gameTime >= 600 ? 5 : 3;
+                const count = lateWave ? 5 : 3;
                 const angle = Math.atan2(ty, tx);
                 game.enemyProjectiles = game.enemyProjectiles || [];
                 for (let i = 0; i < count; i++) {
@@ -652,7 +654,7 @@ export class Enemy {
                             this.x,
                             this.y,
                             angle + spread,
-                            game.gameTime >= 600 ? 280 : 240,
+                            lateWave ? 280 : 240,
                             this.damage * 0.42
                         )
                     );

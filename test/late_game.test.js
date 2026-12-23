@@ -5,12 +5,13 @@ import { BOSSES, ENEMIES } from '../src/data.js';
 import { BALANCE, CONFIG } from '../src/config.js';
 import { Game } from '../src/main.js';
 
-function makeGame(gameTime = 300) {
+function makeGame(waveNumber = 4) {
     const player = new Player(1000, 800);
     const telegraphs = [];
     const game = {
         player,
-        gameTime,
+        gameTime: (waveNumber - 1) * CONFIG.WAVE_DURATION,
+        waveNumber,
         enemies: [],
         enemyProjectiles: [],
         enemyHazards: [],
@@ -48,47 +49,47 @@ test('late game: initial XP base is centralized and increased', () => {
     assert.equal(player.expToNext, BALANCE.EXP_BASE);
 });
 
-test('late game: mutations unlock by time instead of only scaling HP', () => {
+test('late game: mutations unlock by wave instead of only scaling HP', () => {
     const early = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     assert.equal(
-        assignLateSkill(early, 179, () => 0),
+        assignLateSkill(early, 1, () => 0),
         null
     );
 
     const dasher = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     assert.equal(
-        assignLateSkill(dasher, 180, () => 0),
+        assignLateSkill(dasher, 2, () => 0),
         'dash'
     );
 
     const caster = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     const casterRolls = [0, 0.99, 0.5];
     assert.equal(
-        assignLateSkill(caster, 420, () => casterRolls.shift()),
+        assignLateSkill(caster, 6, () => casterRolls.shift()),
         'snare'
     );
 
     const blinker = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     const blinkRolls = [0, 0.99, 0.5];
     assert.equal(
-        assignLateSkill(blinker, 600, () => blinkRolls.shift()),
+        assignLateSkill(blinker, 8, () => blinkRolls.shift()),
         'blink'
     );
 
     const boss = new Enemy(0, 0, BOSSES.REAPER, 1, 1);
     assert.equal(
-        assignLateSkill(boss, 900, () => 0),
+        assignLateSkill(boss, 8, () => 0),
         null
     );
 });
 
-test('late game: regular ranged enemies upgrade to 3/5-shot spreads', () => {
-    for (const [gameTime, expected] of [
-        [299, 1],
-        [300, 3],
-        [600, 5]
+test('late game: regular ranged enemies upgrade to 3/5-shot spreads by wave', () => {
+    for (const [waveNumber, expected] of [
+        [3, 1],
+        [4, 3],
+        [8, 5]
     ]) {
-        const game = makeGame(gameTime);
+        const game = makeGame(waveNumber);
         const mage = new Enemy(900, 800, ENEMIES.MAGE, 1, 1);
         mage.fireTimer = 0;
         mage.update(0.016, game);
@@ -96,12 +97,12 @@ test('late game: regular ranged enemies upgrade to 3/5-shot spreads', () => {
     }
 });
 
-test('late game: volley mutation fires 3/5 projectiles', () => {
-    for (const [gameTime, expected] of [
-        [300, 3],
-        [600, 5]
+test('late game: volley mutation fires 3/5 projectiles by wave', () => {
+    for (const [waveNumber, expected] of [
+        [4, 3],
+        [8, 5]
     ]) {
-        const game = makeGame(gameTime);
+        const game = makeGame(waveNumber);
         const enemy = new Enemy(700, 800, ENEMIES.BAT, 1, 1);
         enemy.lateSkill = 'volley';
         enemy.skillTimer = 0;
@@ -112,7 +113,7 @@ test('late game: volley mutation fires 3/5 projectiles', () => {
 });
 
 test('late game: dash mutation moves in pixels per second, not per frame', () => {
-    const game = makeGame(300);
+    const game = makeGame(4);
     const enemy = new Enemy(700, 800, ENEMIES.BAT, 1, 1);
     enemy.lateSkill = 'dash';
     enemy.skillTimer = 0;
@@ -124,7 +125,7 @@ test('late game: dash mutation moves in pixels per second, not per frame', () =>
 });
 
 test('late game: snare creates a real damaging and slowing ground zone', () => {
-    const game = makeGame(420);
+    const game = makeGame(6);
     const enemy = new Enemy(700, 800, ENEMIES.BAT, 1, 1);
     enemy.lateSkill = 'snare';
     enemy.skillTimer = 0;
@@ -149,7 +150,7 @@ test('late game: snare creates a real damaging and slowing ground zone', () => {
 });
 
 test('late game: blink shows its destination before teleporting', () => {
-    const game = makeGame(600);
+    const game = makeGame(8);
     const enemy = new Enemy(600, 800, ENEMIES.BAT, 1, 1);
     enemy.lateSkill = 'blink';
     enemy.skillTimer = 0;
@@ -163,7 +164,7 @@ test('late game: blink shows its destination before teleporting', () => {
 });
 
 test('late game: every boss signature includes aimed ranged shots', () => {
-    const game = makeGame(600);
+    const game = makeGame(8);
     const boss = new Enemy(800, 800, BOSSES.VOID_LORD, 1, 1);
     Game.prototype.onBossAbility.call(game, boss);
     assert.equal(game.enemyProjectiles.length, 3);
@@ -172,7 +173,7 @@ test('late game: every boss signature includes aimed ranged shots', () => {
 });
 
 test('late game: full-map boss attack has visible safe zones and real punishment', () => {
-    const game = makeGame(600);
+    const game = makeGame(8);
     const boss = new Enemy(800, 800, BOSSES.DOOM_BRINGER, 1, 1);
     boss.castCount = 3;
     Game.prototype._bossGlobalAttack.call(game, boss);
