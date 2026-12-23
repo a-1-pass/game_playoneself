@@ -408,6 +408,11 @@ async function main() {
         assert.ok(banked >= 99999);
         await page.click('#btnRetry');
         await page.waitForTimeout(250);
+        // 个人版：重开会送开局三选一，先选掉再断言回到 playing。
+        if (await page.locator('#levelUpMenu').isVisible()) {
+            await page.locator('#upgradeOptions .upgrade-option').first().click();
+            await page.waitForTimeout(150);
+        }
         assert.equal(await page.evaluate(() => window.__vsGame.state), 'playing');
 
         await page.reload();
@@ -469,6 +474,44 @@ async function main() {
             .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
         assert.ok(sizes.every((h) => h >= 44));
         await mobile.tap('#btnStart');
+        // 个人版：开局三选一，选掉后开始测试。
+        await mobile.waitForTimeout(250);
+        if (await mobile.locator('#levelUpMenu').isVisible()) {
+            await mobile.locator('#upgradeOptions .upgrade-option').first().tap();
+            await mobile.waitForTimeout(150);
+        }
+        // 全屏浮动摇杆：屏幕中央（非摇杆待命区）按下并拖动即可移动。
+        const joystickResult = await mobile.evaluate(() => {
+            const g = window.__vsGame;
+            const container = document.getElementById('gameContainer');
+            const fire = (type, x, y) => {
+                const touch = new Touch({
+                    identifier: 9,
+                    target: container,
+                    clientX: x,
+                    clientY: y
+                });
+                container.dispatchEvent(
+                    new TouchEvent(type, {
+                        changedTouches: [touch],
+                        touches: type === 'touchend' ? [] : [touch],
+                        bubbles: true,
+                        cancelable: true
+                    })
+                );
+            };
+            fire('touchstart', 200, 500);
+            fire('touchmove', 200, 420); // 向上拖
+            const moved = g.input.touchVec.y < -0.3;
+            const floated = document.getElementById('joystickBase').style.top !== '';
+            fire('touchend', 200, 420);
+            const released =
+                g.input.touchVec.x === 0 &&
+                g.input.touchVec.y === 0 &&
+                document.getElementById('joystickBase').style.top === '';
+            return { moved, floated, released };
+        });
+        assert.deepEqual(joystickResult, { moved: true, floated: true, released: true });
         await mobile
             .locator('#bottomLeft')
             .dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 55, bubbles: true });

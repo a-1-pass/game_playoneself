@@ -32,7 +32,7 @@ export class Player {
         this.revivesLeft = 0;
         this.level = 1;
         this.exp = 0;
-        this.expToNext = 50;
+        this.expToNext = 30;
         this.weapons = [];
         this.passives = Object.create(null);
         this.invincible = false;

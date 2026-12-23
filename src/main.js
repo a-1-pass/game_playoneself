@@ -601,6 +601,8 @@ export class Game {
         this.waveBonus = 0;
         this.upgradePity = 0;
         this.upgradeRerolled = false;
+        // 个人版：开局立即送一次三选一，第一秒就开始构筑（教学/回放除外）。
+        this._pendingLevelUps = this.tutorial?.active || this.replayActive ? 0 : 1;
         this.enemies = [];
         this.projectiles = [];
         this.enemyProjectiles = [];
@@ -1098,7 +1100,9 @@ export class Game {
         if (this.state !== GameState.PLAYING && this.state !== GameState.LEVEL_UP) return;
         // Clamp dt so that (a) a paused+resumed tab does not nuke the sim in
         // one step, and (b) frame-rate spikes don't create tunneling bugs.
-        const dt = Math.min((now - this.lastTime) / 1000, CONFIG.DT_CLAMP);
+        // 个人版：同时钳制下界——rAF 时间戳是"帧开始时间"，可能早于事件
+        // 处理器里写入的 performance.now()，负 dt 会让特效半径变负并崩溃。
+        const dt = Math.min(Math.max(0, (now - this.lastTime) / 1000), CONFIG.DT_CLAMP);
         this.lastTime = now;
         // iter-14: pull the gamepad once per frame so axes + button edges
         // are fresh by the time update() reads `getMoveVector`. Safe no-op
@@ -1515,7 +1519,7 @@ export class Game {
             // hurt single-pulse and the boss triple so the player can
             // tell what just happened from the haptic alone.
             this.haptics?.levelUp();
-            this._announce(`Level ${this.player.level}! Choose an upgrade.`);
+            this._announce(`等级 ${this.player.level}！选择一个升级。`);
             // iter-15: notify the tutorial state machine — its "level up"
             // step waits for exactly this event.
             if (this.tutorial?.active) {
@@ -1633,8 +1637,8 @@ export class Game {
     _spawnLogic(dt, hpMult, dmgMult, diffSpawnMult) {
         const wave = this.currentWave;
         const waveMult = wave.spawnMult || 1;
-        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 20 + Math.floor(this.gameTime / 10));
-        const interval = Math.max(0.2, 1.2 - this.gameTime / 200) / (diffSpawnMult * waveMult);
+        const maxEnemies = Math.min(CONFIG.MAX_ENEMIES, 30 + Math.floor(this.gameTime / 8));
+        const interval = Math.max(0.16, 0.9 - this.gameTime / 220) / (diffSpawnMult * waveMult);
         this._spawnAccumulator += dt;
 
         while (this._spawnAccumulator >= interval && this.enemies.length < maxEnemies) {

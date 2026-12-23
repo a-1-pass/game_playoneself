@@ -325,42 +325,94 @@ class VirtualJoystick {
         this.cx = 0;
         this.cy = 0;
         this.maxR = 60;
+        // 个人版：全屏浮动摇杆。游戏容器内任意空白位置按下，摇杆立即
+        // 移动到触点并跟随该手指；松开后回到左下角待命位置。
+        this.container = base.closest?.('#gameContainer') || document.body;
+        this.touchId = null;
+        // 这些 UI 区域不触发摇杆（按钮、弹窗、HUD、作弊面板等）。
+        this.uiSelector =
+            'button, a, input, select, textarea, .overlay, .hud, .chip-row, .cheat-panel, .pwa-install-prompt, .run-clock';
 
+        // ---- 触屏：全屏任意位置按下即激活 ----
+        const touchStart = (e) => {
+            if (this.touchId !== null) return; // 一根手指控制摇杆即可
+            if (e.target?.closest?.(this.uiSelector)) return;
+            const t = e.changedTouches[0];
+            if (!t) return;
+            this.touchId = t.identifier;
+            this._placeBase(t.clientX, t.clientY);
+            this.active = true;
+            this._update(t.clientX, t.clientY);
+            e.preventDefault();
+        };
+        const touchMove = (e) => {
+            if (this.touchId === null) return;
+            const t = Array.from(e.changedTouches).find((v) => v.identifier === this.touchId);
+            if (!t) return;
+            this._update(t.clientX, t.clientY);
+            e.preventDefault();
+        };
+        const touchEnd = (e) => {
+            if (this.touchId === null) return;
+            const t = Array.from(e.changedTouches).find((v) => v.identifier === this.touchId);
+            if (!t) return;
+            this.touchId = null;
+            this._reset();
+        };
+        this.container.addEventListener('touchstart', touchStart, { passive: false });
+        window.addEventListener('touchmove', touchMove, { passive: false });
+        window.addEventListener('touchend', touchEnd);
+        window.addEventListener('touchcancel', touchEnd);
+
+        // ---- 桌面鼠标：保留固定摇杆拖拽，方便调试 ----
         const start = (e) => {
             this.active = true;
-            const t = e.touches ? e.touches[0] : e;
             const rect = base.getBoundingClientRect();
             this.cx = rect.left + rect.width / 2;
             this.cy = rect.top + rect.height / 2;
-            this._update(t.clientX, t.clientY);
+            this._update(e.clientX, e.clientY);
             e.preventDefault();
         };
         const move = (e) => {
-            if (!this.active) return;
-            const t = e.touches ? e.touches[0] : e;
-            this._update(t.clientX, t.clientY);
+            if (!this.active || this.touchId !== null) return;
+            this._update(e.clientX, e.clientY);
             e.preventDefault();
         };
         const end = () => {
-            this.active = false;
-            knob.style.transform = 'translate(-50%, -50%)';
-            cb(0, 0);
+            if (this.touchId !== null) return;
+            this._reset();
         };
-
-        base.addEventListener('touchstart', start, { passive: false });
-        window.addEventListener('touchmove', move, { passive: false });
-        window.addEventListener('touchend', end);
         base.addEventListener('mousedown', start);
         window.addEventListener('mousemove', move);
         window.addEventListener('mouseup', end);
         this._cleanup = () => {
-            base.removeEventListener('touchstart', start);
-            window.removeEventListener('touchmove', move);
-            window.removeEventListener('touchend', end);
+            this.container.removeEventListener('touchstart', touchStart);
+            window.removeEventListener('touchmove', touchMove);
+            window.removeEventListener('touchend', touchEnd);
+            window.removeEventListener('touchcancel', touchEnd);
             base.removeEventListener('mousedown', start);
             window.removeEventListener('mousemove', move);
             window.removeEventListener('mouseup', end);
         };
+    }
+
+    /** 把摇杆底座移动到触点（容器坐标系），并以此为中心计算方向。 */
+    _placeBase(x, y) {
+        const rect = this.container.getBoundingClientRect();
+        this.base.style.bottom = 'auto';
+        this.base.style.left = `${x - rect.left - this.base.offsetWidth / 2}px`;
+        this.base.style.top = `${y - rect.top - this.base.offsetHeight / 2}px`;
+        this.cx = x;
+        this.cy = y;
+    }
+
+    _reset() {
+        this.active = false;
+        this.base.style.left = '';
+        this.base.style.top = '';
+        this.base.style.bottom = '';
+        this.knob.style.transform = 'translate(-50%, -50%)';
+        this.cb(0, 0);
     }
 
     _update(x, y) {

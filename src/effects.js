@@ -56,6 +56,7 @@ export class RingPulse {
     }
     render(ctx) {
         for (const p of this.pulses) {
+            if (p.r <= 0) continue; // 防御：负半径会让 ctx.arc 抛异常
             ctx.save();
             ctx.globalAlpha = Math.max(0, p.life);
             ctx.strokeStyle = `rgb(${p.color})`;

@@ -29,6 +29,10 @@ export class Weapon {
         this.affixes = [];
         this.nextAffixLevel = 3;
         this._shards = null; // orbit-only
+        // 挥击弧特效（鞭子等近战）：fire 时记录，renderExtras 里画。
+        this._slash = null;
+        // 投射物最后发射角度：没有敌人时也按此方向持续开火。
+        this._lastAngle = -Math.PI / 2;
     }
 
     levelUp() {
@@ -40,6 +44,11 @@ export class Weapon {
     }
 
     update(dt, player, game) {
+        // 挥击弧寿命衰减（纯视觉，不影响判定）。
+        if (this._slash) {
+            this._slash.life -= dt;
+            if (this._slash.life <= 0) this._slash = null;
+        }
         // Orbit weapon ticks every frame (maintains shards), but re-fires on cooldown
         // to refresh damage state. Everything else fires on its cooldown.
         if (this.def.type === 'orbit') {
@@ -134,6 +143,34 @@ export class Weapon {
         if (this.def.type === 'orbit' && this._shards) {
             for (const s of this._shards) s.render(ctx);
         }
+        if (this._slash) {
+            const s = this._slash;
+            const p = 1 - s.life / s.max; // 0 → 1
+            const head = s.a0 + p * Math.PI * 2;
+            ctx.save();
+            // 整个攻击范围的淡色圆环，让"全身攻击"一眼可见。
+            ctx.globalAlpha = (s.life / s.max) * 0.25;
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.stroke();
+            // 旋转扫过的主弧（金色粗弧 + 亮色弧芯）。
+            const radius = s.r * (0.6 + 0.4 * p);
+            ctx.globalAlpha = (s.life / s.max) * 0.9;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#ffb347';
+            ctx.lineWidth = 12 * (1 - p) + 4;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, radius, head - 2.4, head);
+            ctx.stroke();
+            ctx.strokeStyle = '#fff3c4';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, radius, head - 1.6, head);
+            ctx.stroke();
+            ctx.restore();
+        }
     }
 
     fire(player, game) {
@@ -159,7 +196,7 @@ export class Weapon {
         const range = this.getRange(player);
         const baseDmg = this.getDamage(player);
         const hit = new Set();
-        const evolved = this.isEvolved();
+        // 个人版：鞭子始终 360° 全身环形横扫，不再只打左右两侧。
         // iter-16 perf: query the spatial hash for the bounding-box of the
         // sweep instead of walking every enemy. With 200 enemies on screen
         // the linear scan was ~200 hypot calls per fire — the hash trims it
@@ -171,35 +208,43 @@ export class Weapon {
         for (const enemy of candidates) {
             const dx = enemy.x - player.x;
             const dy = enemy.y - player.y;
-            if (evolved) {
-                // Full circular sweep
-                if (Math.hypot(dx, dy) > range) continue;
-            } else {
-                if (Math.abs(dx) > range) continue;
-                if (Math.abs(dy) > 40) continue;
-            }
+            if (Math.hypot(dx, dy) > range) continue;
             if (hit.has(enemy)) continue;
             hit.add(enemy);
             const dmg = this._rollCrit(player, game, baseDmg, enemy.x, enemy.y - 20, '#ffaa00');
-            enemy.takeDamage(dmg, game, { weapon: this, crit: this._lastRollCrit, quality: this.def.quality });
+            enemy.takeDamage(dmg, game, {
+                weapon: this,
+                crit: this._lastRollCrit,
+                quality: this.def.quality
+            });
         }
-        if (evolved) {
-            game.createParticles(player.x, player.y, '#ff6644', 12);
-        } else {
-            game.createParticles(player.x - range / 2, player.y, '#ffaa00', 5);
-            game.createParticles(player.x + range / 2, player.y, '#ffaa00', 5);
-        }
+        // 无论是否命中都播放挥击弧——武器一直在攻击。
+        this._slash = {
+            x: player.x,
+            y: player.y,
+            r: range,
+            life: 0.25,
+            max: 0.25,
+            a0: Math.random() * Math.PI * 2
+        };
+        game.createParticles(player.x, player.y, '#ffaa00', 6);
         game.audio.shoot();
     }
 
     _fireProjectile(player, game) {
-        let count = this.def.projectileCount + Math.floor((this.level - 1) / 2) + Math.floor(player.affixStats?.projectileBonus || 0);
+        let count =
+            this.def.projectileCount +
+            Math.floor((this.level - 1) / 2) +
+            Math.floor(player.affixStats?.projectileBonus || 0);
         if (this.isEvolved() && this.id === 'knife') count = Math.max(count, 5);
         if (this.isEvolved() && this.id === 'magic_wand') count += 2;
         const spreadDeg = count > 1 ? (this.isEvolved() ? 24 : 14) : 0;
         const target = game.spatial.findNearestEnemy(player.x, player.y, this.getRange(player));
-        if (!target) return;
-        const base = Math.atan2(target.y - player.y, target.x - player.x);
+        // 个人版：没有敌人时也持续开火，沿上一次的发射方向（初始向上）。
+        const base = target
+            ? Math.atan2(target.y - player.y, target.x - player.x)
+            : this._lastAngle;
+        this._lastAngle = base;
         for (let i = 0; i < count; i++) {
             if (game.projectiles.length >= BALANCE.PROJECTILE_CAP) break;
             const offset = ((i - (count - 1) / 2) * spreadDeg * Math.PI) / 180;
@@ -230,7 +275,19 @@ export class Weapon {
         for (const e of candIter) {
             if (Math.hypot(e.x - player.x, e.y - player.y) < range) targets.push(e);
         }
-        if (!targets.length) return;
+        if (!targets.length) {
+            // 个人版：无敌人时也在周围随机落雷，保持攻击节奏与视觉反馈。
+            const a = Math.random() * Math.PI * 2;
+            const r = 60 + Math.random() * range * 0.7;
+            game.createParticles(
+                player.x + Math.cos(a) * r,
+                player.y + Math.sin(a) * r,
+                '#ffff66',
+                12
+            );
+            game.audio.shoot();
+            return;
+        }
         const evolved = this.isEvolved();
         const strikes = evolved ? Math.min(3, targets.length) : 1;
         const picked = new Set();
@@ -246,7 +303,11 @@ export class Weapon {
             }
             if (!target) break;
             const dmg = this._rollCrit(player, game, baseDmg, target.x, target.y - 20, '#ffff66');
-            target.takeDamage(dmg, game, { weapon: this, crit: this._lastRollCrit, quality: this.def.quality });
+            target.takeDamage(dmg, game, {
+                weapon: this,
+                crit: this._lastRollCrit,
+                quality: this.def.quality
+            });
             game.createParticles(target.x, target.y, '#ffff66', 14);
 
             if (this.def.chain && this.level >= 3) {
@@ -273,7 +334,10 @@ export class Weapon {
                         }
                     }
                     if (!nearest) break;
-                    nearest.takeDamage(dmg * 0.7, game, { weapon: this, quality: this.def.quality });
+                    nearest.takeDamage(dmg * 0.7, game, {
+                        weapon: this,
+                        quality: this.def.quality
+                    });
                     game.createParticles(nearest.x, nearest.y, '#ffff66', 8);
                     chained.add(nearest);
                     current = nearest;
@@ -293,7 +357,12 @@ export class Weapon {
             : game.enemies;
         for (const enemy of candidates) {
             const d = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-            if (d < range) enemy.takeDamage(dmg, game, { weapon: this, crit: this._lastRollCrit, quality: this.def.quality });
+            if (d < range)
+                enemy.takeDamage(dmg, game, {
+                    weapon: this,
+                    crit: this._lastRollCrit,
+                    quality: this.def.quality
+                });
         }
         if (Math.random() < 0.4) {
             const a = Math.random() * Math.PI * 2;
@@ -339,7 +408,9 @@ export class Weapon {
         const y = origin?.y ?? player.y;
         const range = this.getRange(player);
         if (!origin && game.combat) {
-            game.combat.telegraph(x, y, range, '#4ECDC4', () => this._fireNova(player, game, { x, y }));
+            game.combat.telegraph(x, y, range, '#4ECDC4', () =>
+                this._fireNova(player, game, { x, y })
+            );
             return;
         }
         const baseDmg = this.getDamage(player);
@@ -350,7 +421,11 @@ export class Weapon {
             const d = Math.hypot(enemy.x - x, enemy.y - y);
             if (d < range) {
                 const dmg = this._rollCrit(player, game, baseDmg, enemy.x, enemy.y - 20, '#88ddff');
-                enemy.takeDamage(dmg, game, { weapon: this, crit: this._lastRollCrit, quality: this.def.quality });
+                enemy.takeDamage(dmg, game, {
+                    weapon: this,
+                    crit: this._lastRollCrit,
+                    quality: this.def.quality
+                });
                 if (!enemy.slowTimer || enemy.slowTimer < slowDur) {
                     enemy.slowTimer = slowDur;
                     enemy.slowPct = slowPct;
@@ -369,7 +444,8 @@ export class Weapon {
                 }
                 game.createParticles(x, y, '#88ccff', 16);
             });
-            if (!game.combat) game.effects?.schedule?.(0.4, () => game.createParticles(x, y, '#88ccff', 16));
+            if (!game.combat)
+                game.effects?.schedule?.(0.4, () => game.createParticles(x, y, '#88ccff', 16));
         }
         game.audio?.shoot?.();
     }
@@ -394,11 +470,25 @@ export class Weapon {
                     Math.hypot(b.x - player.x, b.y - player.y)
             );
         for (let i = 0; i < targetCount && i < nearby.length; i++) targets.push(nearby[i]);
-        if (!targets.length) return;
+        if (!targets.length) {
+            // 个人版：没有可汲取的目标时也发出一道视觉光束（无伤害/回血）。
+            const a = Math.random() * Math.PI * 2;
+            game.createParticles(
+                player.x + Math.cos(a) * range * 0.5,
+                player.y + Math.sin(a) * range * 0.5,
+                '#ff88cc',
+                3
+            );
+            return;
+        }
         let totalDmg = 0;
         for (const e of targets) {
             const dmg = this._rollCrit(player, game, baseDmg, e.x, e.y - 16, '#ff66aa');
-            e.takeDamage(dmg, game, { weapon: this, crit: this._lastRollCrit, quality: this.def.quality });
+            e.takeDamage(dmg, game, {
+                weapon: this,
+                crit: this._lastRollCrit,
+                quality: this.def.quality
+            });
             totalDmg += dmg;
             // Cheap "tether" visual = particle streak.
             game.createParticles((player.x + e.x) / 2, (player.y + e.y) / 2, '#ff88cc', 2);

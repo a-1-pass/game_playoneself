@@ -25,7 +25,7 @@ export const BALANCE = Object.freeze({
     ENEMY_DMG_STEP: 1.5,
     PLAYER_DAMAGE_STEP: 2.15,
     PLAYER_HP_STEP: 1.55,
-    EXP_GROWTH: 1.16,
+    EXP_GROWTH: 1.13,
     META_MAX_LEVEL: 50,
     META_BASE_COST: 100,
     META_COST_GROWTH: 1.18,
@@ -127,8 +127,8 @@ export const CONFIG = {
     DESPAWN_RADIUS: 1200,
     EXP_ORB_LIFETIME: 30, // seconds
     INVINCIBILITY_TIME: 0.5, // seconds
-    PICKUP_DISTANCE: 24,
-    MAGNET_BASE: 120,
+    PICKUP_DISTANCE: 32,
+    MAGNET_BASE: 160,
     MAX_WEAPONS: 6,
     MAX_PASSIVES: 6,
     WEAPON_MAX_LEVEL: 5,
@@ -163,10 +163,10 @@ export const GameState = Object.freeze({
 });
 
 export const Difficulty = Object.freeze({
-    EASY: { id: 'easy', label: 'Easy', hpMult: 0.75, dmgMult: 0.75, spawnMult: 0.8 },
-    NORMAL: { id: 'normal', label: 'Normal', hpMult: 1.0, dmgMult: 1.0, spawnMult: 1.0 },
-    HARD: { id: 'hard', label: 'Hard', hpMult: 1.3, dmgMult: 1.25, spawnMult: 1.25 },
-    NIGHTMARE: { id: 'nightmare', label: 'Nightmare', hpMult: 1.75, dmgMult: 1.5, spawnMult: 1.6 }
+    EASY: { id: 'easy', label: '简单', hpMult: 0.75, dmgMult: 0.75, spawnMult: 0.8 },
+    NORMAL: { id: 'normal', label: '普通', hpMult: 1.0, dmgMult: 1.0, spawnMult: 1.0 },
+    HARD: { id: 'hard', label: '困难', hpMult: 1.3, dmgMult: 1.25, spawnMult: 1.25 },
+    NIGHTMARE: { id: 'nightmare', label: '噩梦', hpMult: 1.75, dmgMult: 1.5, spawnMult: 1.6 }
 });
 
 export const STORAGE_KEY = 'vs_clone_save_v2';
