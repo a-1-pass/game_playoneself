@@ -32,7 +32,7 @@ export class Player {
         this.revivesLeft = 0;
         this.level = 1;
         this.exp = 0;
-        this.expToNext = 40;
+        this.expToNext = BALANCE.EXP_BASE;
         this.weapons = [];
         this.passives = Object.create(null);
         this.invincible = false;
@@ -41,18 +41,25 @@ export class Player {
         this.affixStats = {};
         this.metaLevels = {};
         this.unhitTimer = 0; // seconds since last damage taken
+        // 后期锁足法阵：短时间减速，离开区域后自动恢复。
+        this.snareTimer = 0;
+        this.snarePct = 0;
     }
 
     update(dt, game) {
         // Movement ---------------------------------------------------------
         const v = game.input.getMoveVector();
+        if (this.snareTimer > 0) this.snareTimer = Math.max(0, this.snareTimer - dt);
+        else this.snarePct = 0;
+        const snareMult = this.snareTimer > 0 ? Math.max(0.25, 1 - this.snarePct) : 1;
         // iter-14: stage modifier (e.g. tundra applies 0.9 here for icy
         // footing). Defaults to 1 when no stage modifiers are present so
         // forest/crypt and unit tests that don't construct a full Game still
         // behave identically to v2.6.
         const stageSpeedMult = game.stageMods?.playerSpeedMult ?? 1;
         const cheatSpeed = game.cheat?.isActive('moveSpeed') ? BALANCE.CHEAT_MOVE_SPEED_MULT : 1;
-        const speed = CONFIG.PLAYER_SPEED * this.getSpeedMult() * stageSpeedMult * cheatSpeed;
+        const speed =
+            CONFIG.PLAYER_SPEED * this.getSpeedMult() * stageSpeedMult * cheatSpeed * snareMult;
         this.x += v.x * speed * dt;
         this.y += v.y * speed * dt;
 
@@ -378,6 +385,23 @@ export function registerWeaponClass(_cls) {
 // ---------------------------------------------------------------------------
 // Enemy
 // ---------------------------------------------------------------------------
+/**
+ * 后期小兵机制：3 分钟起获得突击，随后逐步加入散射、锁足法阵和闪现。
+ * 只改变攻击方式，不用纯血量膨胀代替难度；同一小兵最多获得一种额外机制。
+ */
+export function assignLateSkill(enemy, gameTime, rng = Math.random) {
+    if (enemy.boss || gameTime < 180) return null;
+    const chance = Math.min(0.7, 0.25 + ((gameTime - 180) / 600) * 0.35);
+    if (rng() >= chance) return null;
+    const pool = ['dash'];
+    if (gameTime >= 300) pool.push('volley');
+    if (gameTime >= 420) pool.push('snare');
+    if (gameTime >= 600) pool.push('blink');
+    enemy.lateSkill = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+    enemy.skillTimer = 0.8 + rng() * 1.6;
+    return enemy.lateSkill;
+}
+
 export class Enemy {
     constructor(x, y, type, hpMult, dmgMult) {
         this.x = x;
@@ -424,6 +448,11 @@ export class Enemy {
         this.burnDps = 0;
         // Flag used to mark clone-spawned enemies so they don't re-clone.
         this.isClone = false;
+        // Late-run mutation, assigned by the wave director at spawn time.
+        this.lateSkill = null;
+        this.skillTimer = 0;
+        this.skillActive = 0;
+        this.skillAngle = 0;
     }
 
     update(dt, game) {
@@ -448,6 +477,11 @@ export class Enemy {
                 this.takeDamage(this.burnDps * BALANCE.BURN_TICK, game, { dot: 'burn' });
                 if (this.hp <= 0) return;
             }
+        }
+
+        if (!this.boss && this.lateSkill && this._updateLateSkill(dt, game, d, tx, ty)) {
+            if (this.flashTimer > 0) this.flashTimer -= dt;
+            return;
         }
 
         // --- Bomber: chase normally until close, then fuse + detonate. ---
@@ -536,16 +570,21 @@ export class Enemy {
             if (this.fireTimer <= 0 && d < this.type.firingRange) {
                 const ang = Math.atan2(dy, dx);
                 const pspeed = this.type.projectileSpeed || 220;
+                // 5 分钟后远程小兵三连射，10 分钟后五连射，而非只加血量。
+                const shotCount = game.gameTime >= 600 ? 5 : game.gameTime >= 300 ? 3 : 1;
                 game.enemyProjectiles = game.enemyProjectiles || [];
-                game.enemyProjectiles.push(
-                    new EnemyProjectile(
-                        this.x,
-                        this.y,
-                        ang,
-                        pspeed,
-                        this.type.projectileDamage * (game.enemyDmgMult || 1)
-                    )
-                );
+                for (let i = 0; i < shotCount; i++) {
+                    const spread = (i - (shotCount - 1) / 2) * 0.16;
+                    game.enemyProjectiles.push(
+                        new EnemyProjectile(
+                            this.x,
+                            this.y,
+                            ang + spread,
+                            pspeed,
+                            this.type.projectileDamage * (game.enemyDmgMult || 1)
+                        )
+                    );
+                }
                 this.fireTimer = this.type.fireCooldown || 2;
                 game.audio?.shoot?.();
             }
@@ -581,6 +620,85 @@ export class Enemy {
                 game.onBossAbility?.(this);
             }
         }
+    }
+
+    _updateLateSkill(dt, game, d, tx, ty) {
+        this.skillTimer -= dt;
+        const moveMult = this.slowTimer > 0 ? 1 - (this.slowPct || 0) : 1;
+
+        if (this.lateSkill === 'dash') {
+            if (this.skillActive > 0) {
+                this.skillActive -= dt;
+                const speed = game.gameTime >= 600 ? 500 : 420;
+                this.x += Math.cos(this.skillAngle) * speed * moveMult * dt;
+                this.y += Math.sin(this.skillAngle) * speed * moveMult * dt;
+                return true;
+            }
+            if (this.skillTimer <= 0 && d < 520) {
+                this.skillAngle = Math.atan2(ty, tx);
+                this.skillActive = 0.42;
+                this.skillTimer = 3.2;
+                game.createParticles?.(this.x, this.y, '#ffb347', 8);
+            }
+        } else if (this.lateSkill === 'volley') {
+            if (this.skillTimer <= 0 && d < 560) {
+                const count = game.gameTime >= 600 ? 5 : 3;
+                const angle = Math.atan2(ty, tx);
+                game.enemyProjectiles = game.enemyProjectiles || [];
+                for (let i = 0; i < count; i++) {
+                    const spread = (i - (count - 1) / 2) * 0.2;
+                    game.enemyProjectiles.push(
+                        new EnemyProjectile(
+                            this.x,
+                            this.y,
+                            angle + spread,
+                            game.gameTime >= 600 ? 280 : 240,
+                            this.damage * 0.42
+                        )
+                    );
+                }
+                this.skillTimer = 3;
+                game.createParticles?.(this.x, this.y, '#ff6644', 6);
+                game.audio?.shoot?.();
+            }
+        } else if (this.lateSkill === 'snare') {
+            if (this.skillTimer <= 0 && d < 640) {
+                game.spawnEnemyHazard?.(game.player.x, game.player.y, {
+                    radius: 95,
+                    delay: 0.8,
+                    duration: 4,
+                    damage: this.damage * 0.32,
+                    slowPct: 0.35,
+                    color: '#b366ff'
+                });
+                this.skillTimer = 6.5;
+            }
+        } else if (this.lateSkill === 'blink' && this.skillTimer <= 0 && d > 180) {
+            const away = Math.atan2(this.y - game.player.y, this.x - game.player.x);
+            const angle = away + Math.PI / 2;
+            const targetX = Math.max(
+                this.size,
+                Math.min(CONFIG.ARENA_WIDTH - this.size, game.player.x + Math.cos(angle) * 140)
+            );
+            const targetY = Math.max(
+                this.size,
+                Math.min(CONFIG.ARENA_HEIGHT - this.size, game.player.y + Math.sin(angle) * 140)
+            );
+            const teleport = () => {
+                if (this.hp <= 0) return;
+                game.createParticles?.(this.x, this.y, '#66ddff', 10);
+                this.x = targetX;
+                this.y = targetY;
+                game.createParticles?.(this.x, this.y, '#e0b0ff', 10);
+            };
+            if (game.combat?.telegraph) {
+                game.combat.telegraph(targetX, targetY, 52, '#66ddff', teleport, 0.55);
+            } else {
+                teleport();
+            }
+            this.skillTimer = 5.5;
+        }
+        return false;
     }
 
     takeDamage(damage, game = null, opts = {}) {
@@ -641,6 +759,24 @@ export class Enemy {
         }
     }
 
+    renderLateSkillMarker(ctx) {
+        if (!this.lateSkill) return;
+        const colors = {
+            dash: '#ffb347',
+            volley: '#ff6644',
+            snare: '#c783ff',
+            blink: '#66ddff'
+        };
+        ctx.save();
+        ctx.strokeStyle = colors[this.lateSkill] || '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash?.([5, 4]);
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size + 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     render(ctx) {
         ctx.save();
         // Slowed foes get a cold cast.
@@ -675,6 +811,8 @@ export class Enemy {
             ctx.stroke();
         }
 
+        this.renderLateSkillMarker(ctx);
+
         // HP bar
         const pct = Math.max(0, this.hp / this.maxHp);
         const w = this.boss ? 80 : 30;
@@ -705,6 +843,77 @@ export class Enemy {
                 ctx.arc(this.x, this.y, this.size + 4, 0, Math.PI * 2);
                 ctx.stroke();
             }
+        }
+        ctx.restore();
+    }
+}
+
+// ---------------------------------------------------------------------------
+// EnemyHazard: telegraphed ground zone used by late-run snare casters.
+// ---------------------------------------------------------------------------
+export class EnemyHazard {
+    constructor(x, y, opts = {}) {
+        this.x = x;
+        this.y = y;
+        this.radius = opts.radius || 90;
+        this.delay = opts.delay ?? 0.8;
+        this.maxDelay = Math.max(0.001, this.delay);
+        this.duration = opts.duration || 3.5;
+        this.damage = opts.damage || 8;
+        this.slowPct = opts.slowPct || 0.3;
+        this.color = opts.color || '#b366ff';
+        this.tickTimer = 0;
+        this.shouldRemove = false;
+    }
+
+    update(dt, game) {
+        if (this.delay > 0) {
+            this.delay -= dt;
+            return;
+        }
+        this.duration -= dt;
+        this.tickTimer -= dt;
+        if (this.duration <= 0) {
+            this.shouldRemove = true;
+            return;
+        }
+        const p = game.player;
+        if (!p || p.dead) return;
+        if (Math.hypot(p.x - this.x, p.y - this.y) > this.radius + p.size * 0.25) return;
+        p.snareTimer = Math.max(p.snareTimer || 0, 0.25);
+        p.snarePct = Math.max(p.snarePct || 0, this.slowPct);
+        if (this.tickTimer <= 0) {
+            this.tickTimer = 0.65;
+            if (!p.invincible) {
+                p.takeDamage(this.damage, game, { hazard: true });
+                game.createFloatingText?.(Math.round(this.damage), p.x, p.y - 34, '#d99aff');
+            }
+        }
+    }
+
+    render(ctx) {
+        const warning = this.delay > 0;
+        const progress = warning ? 1 - this.delay / this.maxDelay : 1;
+        ctx.save();
+        ctx.globalAlpha = warning ? 0.2 + progress * 0.35 : 0.3;
+        ctx.fillStyle = this.color;
+        ctx.strokeStyle = warning ? '#ffffff' : this.color;
+        ctx.lineWidth = warning ? 3 : 2;
+        ctx.beginPath();
+        ctx.arc(
+            this.x,
+            this.y,
+            this.radius * (warning ? 0.85 + progress * 0.15 : 1),
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+        ctx.stroke();
+        if (!warning) {
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
         }
         ctx.restore();
     }

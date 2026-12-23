@@ -19,11 +19,13 @@ import { BALANCE, CONFIG, Difficulty, GameState } from './config.js';
 import { ACHIEVEMENTS, BOSSES, ENEMIES, WAVES, WEAPONS } from './data.js';
 import {
     Enemy,
+    EnemyHazard,
     EnemyProjectile,
     ExpOrb,
     FloatingText,
     Particle,
     Player,
+    assignLateSkill,
     findEnemyDef,
     registerWeaponClass
 } from './entities.js';
@@ -133,6 +135,7 @@ export class Game {
         this.enemies = [];
         this.projectiles = [];
         this.enemyProjectiles = [];
+        this.enemyHazards = [];
         this.expOrbs = [];
         this.particles = [];
         this.floatingTexts = [];
@@ -609,6 +612,7 @@ export class Game {
         this.enemies = [];
         this.projectiles = [];
         this.enemyProjectiles = [];
+        this.enemyHazards = [];
         this.expOrbs = [];
         this.particles = [];
         this.floatingTexts = [];
@@ -1199,6 +1203,7 @@ export class Game {
         this._updateEnemies(dt, hpMult, dmgMult);
         this._updateProjectiles(dt);
         this._updateEnemyProjectiles(dt);
+        this._updateEnemyHazards(dt);
         this._updateMines(dt);
         this._updateExpOrbs(dt);
         this.combat.update(dt);
@@ -1477,10 +1482,21 @@ export class Game {
     }
 
     _updateEnemyProjectiles(dt) {
+        // 后期散射会提高弹量，硬上限保护手机端帧率。
+        const overflow = this.enemyProjectiles.length - CONFIG.MAX_ENEMY_PROJECTILES;
+        if (overflow > 0) this.enemyProjectiles.splice(0, overflow);
         for (let i = this.enemyProjectiles.length - 1; i >= 0; i--) {
             const ep = this.enemyProjectiles[i];
             ep.update(dt, this);
             if (ep.shouldRemove) this.enemyProjectiles.splice(i, 1);
+        }
+    }
+
+    _updateEnemyHazards(dt) {
+        for (let i = this.enemyHazards.length - 1; i >= 0; i--) {
+            const hazard = this.enemyHazards[i];
+            hazard.update(dt, this);
+            if (hazard.shouldRemove) this.enemyHazards.splice(i, 1);
         }
     }
 
@@ -1682,6 +1698,7 @@ export class Game {
         const x = this.player.x + Math.cos(angle) * dist;
         const y = this.player.y + Math.sin(angle) * dist;
         const enemy = new Enemy(x, y, type, hpMult, dmgMult);
+        assignLateSkill(enemy, this.gameTime, frnd);
         if (
             Math.random() <
             Math.min(
@@ -1748,6 +1765,11 @@ export class Game {
     }
 
     // --- Helpers ----------------------------------------------------------
+    spawnEnemyHazard(x, y, opts) {
+        if (this.enemyHazards.length >= CONFIG.MAX_ENEMY_HAZARDS) this.enemyHazards.shift();
+        this.enemyHazards.push(new EnemyHazard(x, y, opts));
+    }
+
     dropExp(x, y, amount) {
         // 个人版：经验价值随对局时间指数膨胀，拉长升级线的同时保证后期可升级。
         const scaled = Math.max(
@@ -1799,6 +1821,12 @@ export class Game {
     }
 
     onBossAbility(boss) {
+        const phase = boss.bossPhase || 0;
+        boss.castCount = (boss.castCount || 0) + 1;
+        // 所有 Boss 都具备远程压制；每三次施法追加一次全图安全区机制。
+        this._bossRangedAttack(boss);
+        if (boss.castCount % (phase >= 2 ? 2 : 3) === 0) this._bossGlobalAttack(boss);
+
         if (boss.ability === 'summon') {
             const childDef = findEnemyDef('skeleton');
             for (let i = 0; i < 3; i++) {
@@ -1812,7 +1840,6 @@ export class Game {
         } else if (boss.ability === 'barrage') {
             // 个人版高难 Boss：先冲锋逼走位，0.3s 预警后放出环形弹幕；
             // 阶段越高弹幕越密，硬吃一轮非死即残。
-            const phase = boss.bossPhase || 0;
             const dx = this.player.x - boss.x;
             const dy = this.player.y - boss.y;
             const d = Math.hypot(dx, dy) || 1;
@@ -1846,6 +1873,96 @@ export class Game {
         }
     }
 
+    _bossRangedAttack(boss) {
+        const phase = boss.bossPhase || 0;
+        const dx = this.player.x - boss.x;
+        const dy = this.player.y - boss.y;
+        const angle = Math.atan2(dy, dx);
+        const count = 3 + phase * 2;
+        const speed = 220 + phase * 35;
+        const damage = boss.damage * 0.38;
+        for (let i = 0; i < count; i++) {
+            const spread = (i - (count - 1) / 2) * 0.14;
+            this.enemyProjectiles.push(
+                new EnemyProjectile(boss.x, boss.y, angle + spread, speed, damage)
+            );
+        }
+        this.createParticles?.(boss.x, boss.y, '#ff77cc', 6);
+        this.audio?.shoot?.();
+    }
+
+    _bossGlobalAttack(boss) {
+        const phase = boss.bossPhase || 0;
+        const player = this.player;
+        const safeRadius = 68;
+        const safeCount = phase >= 2 ? 2 : 3;
+        const delay = 1.45;
+        const distance = 170 + phase * 25;
+        const offset = (boss.castCount || 0) * 0.7;
+        const safeSpots = [];
+        for (let i = 0; i < safeCount; i++) {
+            const angle = offset + (i / safeCount) * Math.PI * 2;
+            safeSpots.push({
+                x: Math.max(
+                    80,
+                    Math.min(CONFIG.ARENA_WIDTH - 80, player.x + Math.cos(angle) * distance)
+                ),
+                y: Math.max(
+                    80,
+                    Math.min(CONFIG.ARENA_HEIGHT - 80, player.y + Math.sin(angle) * distance)
+                )
+            });
+        }
+
+        // 预警池拥挤时顺延，避免全图攻击因池满而无预警直接结算。
+        if (!this.combat?.telegraph) return;
+        if (
+            this.combat.telegraphs &&
+            this.combat.telegraphs.length + safeCount + 1 > BALANCE.TELEGRAPH_CAP
+        ) {
+            return;
+        }
+
+        // 红色覆盖全图，绿圈是唯一安全区；先画红区再画绿区，手机上也能看清。
+        this.combat.telegraph(
+            player.x,
+            player.y,
+            Math.hypot(CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT),
+            '#ff2244',
+            () => {
+                const safe = safeSpots.some(
+                    (spot) =>
+                        Math.hypot(player.x - spot.x, player.y - spot.y) <= safeRadius + player.size
+                );
+                if (safe) {
+                    this.createFloatingText?.('安全', player.x, player.y - 42, '#66ffbb');
+                    return;
+                }
+                const damage = boss.damage * (1.05 + phase * 0.15);
+                if (!player.invincible) {
+                    player.takeDamage(damage, this, { global: true });
+                    this.createFloatingText?.(
+                        Math.round(damage),
+                        player.x,
+                        player.y - 42,
+                        '#ff3344',
+                        { crit: true }
+                    );
+                }
+                this.shake?.(0.65);
+            },
+            delay
+        );
+        for (const spot of safeSpots) {
+            this.combat?.telegraph(spot.x, spot.y, safeRadius, '#33ff99', () => {}, delay);
+        }
+        this.createFloatingText?.('全图攻击 · 进入绿圈', player.x, player.y - 72, '#ffff88', {
+            crit: true
+        });
+        this.audio?.bossWarn?.();
+        this._announce?.('Boss 全图攻击，进入绿色安全区。');
+    }
+
     // --- Rendering --------------------------------------------------------
     render(_dt) {
         const ctx = this.ctx;
@@ -1863,6 +1980,7 @@ export class Game {
 
         drawFloor(ctx, this.camera);
 
+        for (const hazard of this.enemyHazards) hazard.render(ctx);
         for (const o of this.expOrbs) o.render(ctx);
         for (const m of this.mines) m.render(ctx);
         this.combat.render(ctx);
@@ -1900,6 +2018,7 @@ export class Game {
             const sprite = getEnemySprite(e.type, e.size);
             if (sprite) {
                 ctx.drawImage(sprite, e.x - sprite.width / 2, e.y - sprite.height / 2);
+                e.renderLateSkillMarker?.(ctx);
                 if (e.burnTimer > 0 || e.slowTimer > 0) {
                     ctx.strokeStyle = e.slowTimer > 0 ? '#88ccff' : '#ff8a4c';
                     ctx.lineWidth = 2;

@@ -12,7 +12,7 @@
 /* eslint-env serviceworker */
 /* global self, caches, fetch */
 
-const CACHE = 'survivor-zh-v3.2.0';
+const CACHE = 'survivor-zh-v3.3.0';
 const ASSETS = [
     './',
     './index.html',

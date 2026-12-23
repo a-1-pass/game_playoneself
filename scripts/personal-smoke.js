@@ -195,7 +195,8 @@ async function main() {
                 type: BOSSES.BLOOD_TYRANT,
                 damage: BOSSES.BLOOD_TYRANT.damage
             });
-            const barrage = g.enemyProjectiles.length === BOSSES.BLOOD_TYRANT.barrageCount;
+            // 现在所有 Boss 都附带远程扇形弹，因此弹数 = 远程弹 + 签名环形弹幕。
+            const barrage = g.enemyProjectiles.length >= BOSSES.BLOOD_TYRANT.barrageCount + 3;
             g.enemyProjectiles = originalEnemyProjectiles;
             g.combat = originalCombat;
 

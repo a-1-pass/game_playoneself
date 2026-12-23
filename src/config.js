@@ -25,6 +25,7 @@ export const BALANCE = Object.freeze({
     ENEMY_DMG_STEP: 1.5,
     PLAYER_DAMAGE_STEP: 2.15,
     PLAYER_HP_STEP: 1.55,
+    EXP_BASE: 80,
     EXP_GROWTH: 1.35,
     // 经验球价值每分钟 ×1.3，配合指数需求曲线，后期升级慢但仍可持续。
     EXP_ORB_MINUTE_GROWTH: 1.3,
@@ -128,6 +129,8 @@ export const CONFIG = {
     PLAYER_SPEED: 240, // px / second (was 4 px/frame => 240 @ 60fps)
     PLAYER_SIZE: 20,
     MAX_ENEMIES: 300,
+    MAX_ENEMY_PROJECTILES: 600,
+    MAX_ENEMY_HAZARDS: 24,
     SPAWN_RADIUS: 900,
     DESPAWN_RADIUS: 1200,
     EXP_ORB_LIFETIME: 30, // seconds
