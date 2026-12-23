@@ -26,7 +26,7 @@ export const WEAPONS = {
     WHIP: {
         id: 'whip',
         name: '鞭子',
-        icon: '⚔️',
+        icon: 'whip',
         description: '360° 环绕全身的鞭击，持续自动挥舞。进化：伤害范围提升。',
         baseDamage: 20,
         baseCooldown: 1.0,
@@ -40,7 +40,7 @@ export const WEAPONS = {
     MAGIC_WAND: {
         id: 'magic_wand',
         name: '魔法杖',
-        icon: '🔮',
+        icon: 'wand',
         description: '自动追踪最近敌人的魔弹。进化：三重齐射。',
         baseDamage: 15,
         baseCooldown: 1.2,
@@ -56,7 +56,7 @@ export const WEAPONS = {
     KNIFE: {
         id: 'knife',
         name: '飞刀',
-        icon: '🗡️',
+        icon: 'knife',
         description: '向前掷出穿透飞刀。进化：五刀扇形散射。',
         baseDamage: 12,
         baseCooldown: 0.4,
@@ -75,7 +75,7 @@ export const WEAPONS = {
     ORBIT: {
         id: 'orbit',
         name: '环绕法球',
-        icon: '💫',
+        icon: 'orbit',
         description: '碎片环绕角色旋转。进化：双环旋转。',
         baseDamage: 16,
         baseCooldown: 0.4, // used as "tick" for damage re-hit window
@@ -91,7 +91,7 @@ export const WEAPONS = {
     LIGHTNING: {
         id: 'lightning',
         name: '闪电',
-        icon: '⚡',
+        icon: 'lightning',
         description: '劈击随机敌人，3 级起连锁。进化：雷暴。',
         baseDamage: 35,
         baseCooldown: 3.0,
@@ -108,7 +108,7 @@ export const WEAPONS = {
     MINE: {
         id: 'mine',
         name: '地雷',
-        icon: '💣',
+        icon: 'mine',
         description: '布置地雷，延时引爆。进化：双重地雷。',
         baseDamage: 45,
         baseCooldown: 2.2,
@@ -123,7 +123,7 @@ export const WEAPONS = {
     GARLIC: {
         id: 'garlic',
         name: '大蒜',
-        icon: '🧄',
+        icon: 'garlic',
         description: '在角色周围形成伤害光环。',
         baseDamage: 5,
         baseCooldown: 0.2,
@@ -136,7 +136,7 @@ export const WEAPONS = {
     FROST_NOVA: {
         id: 'frost_nova',
         name: '冰霜新星',
-        icon: '❄️',
+        icon: 'frost',
         description: '冰环扩散并减速命中的敌人。进化：双重冰环。',
         baseDamage: 28,
         baseCooldown: 3.2,
@@ -152,7 +152,7 @@ export const WEAPONS = {
     SOUL_DRAIN: {
         id: 'soul_drain',
         name: '灵魂汲取',
-        icon: '🩸',
+        icon: 'soul',
         description: '光束连接最近敌人并持续回血。进化：双重汲取。',
         baseDamage: 8,
         baseCooldown: 0.25, // tick rate
@@ -167,7 +167,7 @@ export const WEAPONS = {
     BOOMERANG: {
         id: 'boomerang',
         name: '回旋镖',
-        icon: '🪃',
+        icon: 'boomerang',
         description: '向前飞出后回旋到角色手中。进化：双重回旋。',
         baseDamage: 18,
         baseCooldown: 1.1,
@@ -190,7 +190,7 @@ export const WEAPONS = {
     RETRO_BLASTER: {
         id: 'retro_blaster',
         name: '复古射线枪',
-        icon: '👾',
+        icon: 'blaster',
         description: '8 位街机光束，向前穿透齐射。进化：三束射线。',
         baseDamage: 14,
         baseCooldown: 0.5,
@@ -226,70 +226,70 @@ export const PASSIVES = {
     MAX_HP: {
         id: 'max_hp',
         name: '活力',
-        icon: '❤️',
+        icon: 'heart',
         description: '最大生命 +20%',
         effect: { maxHpMult: 0.2 }
     },
     RECOVERY: {
         id: 'recovery',
         name: '恢复',
-        icon: '💚',
+        icon: 'heart',
         description: '每秒回血 +0.5',
         effect: { hpRegen: 0.5 }
     },
     ARMOR: {
         id: 'armor',
         name: '护甲',
-        icon: '🛡️',
+        icon: 'armor',
         description: '受到伤害 -1',
         effect: { armor: 1 }
     },
     MOVESPEED: {
         id: 'movespeed',
         name: '迅捷',
-        icon: '👟',
+        icon: 'boots',
         description: '移动速度 +10%',
         effect: { speedMult: 0.1 }
     },
     MIGHT: {
         id: 'might',
         name: '力量',
-        icon: '💪',
+        icon: 'might',
         description: '伤害 +10%',
         effect: { damageMult: 0.1 }
     },
     AREA: {
         id: 'area',
         name: '范围',
-        icon: '📏',
+        icon: 'orbit',
         description: '武器范围 +10%',
         effect: { areaMult: 0.1 }
     },
     COOLDOWN: {
         id: 'cooldown',
         name: '冷却',
-        icon: '⏱️',
+        icon: 'wand',
         description: '攻击速度 +8%',
         effect: { cooldownMult: -0.08 }
     },
     MAGNET: {
         id: 'magnet',
         name: '磁石',
-        icon: '🧲',
+        icon: 'crystal',
         description: '拾取范围 +25%',
         effect: { magnetMult: 0.25 }
     },
     GROWTH: {
         id: 'growth',
         name: '成长',
-        icon: '📈',
+        icon: 'crystal',
         description: '经验获取 +10%',
         effect: { expMult: 0.1 }
     },
     LUCK: {
         id: 'luck',
         name: '幸运',
-        icon: '🍀',
+        icon: 'star-shield',
         description: '暴击率 +5%',
         effect: { critChance: 0.05 }
     },
@@ -304,21 +304,21 @@ export const PASSIVES = {
     DODGE: {
         id: 'dodge',
         name: '闪避',
-        icon: '💨',
+        icon: 'boots',
         description: '闪避率 +5%',
         effect: { dodgeChance: 0.05 }
     },
     MAGNET_PLUS: {
         id: 'magnet_plus',
         name: '强力磁石',
-        icon: '🧲',
+        icon: 'crystal',
         description: '拾取范围 +35%',
         effect: { magnetMult: 0.35 }
     },
     DAMAGE_REDUCTION: {
         id: 'damage_reduction',
         name: '壁垒',
-        icon: '🛡️',
+        icon: 'star-shield',
         description: '受到伤害 -8%',
         effect: { damageReduction: 0.08 }
     }
@@ -677,84 +677,84 @@ export const ACHIEVEMENTS = [
     {
         id: 'first_blood',
         name: '第一滴血',
-        icon: '🗡️',
+        icon: 'knife',
         description: '击败你的第一个敌人。',
         check: (c) => c.game.kills >= 1
     },
     {
         id: 'slayer_100',
         name: '百夫长',
-        icon: '🎯',
+        icon: 'whip',
         description: '单局击败 100 个敌人。',
         check: (c) => c.game.kills >= 100
     },
     {
         id: 'slayer_1000',
         name: '军团终结者',
-        icon: '🏆',
+        icon: 'trophy',
         description: '单局击败 1000 个敌人。',
         check: (c) => c.game.kills >= 1000
     },
     {
         id: 'boss_slayer',
         name: '击倒死神',
-        icon: '☠️',
+        icon: 'soul',
         description: '击败中期 Boss 死神。',
         check: (c) => !!c.run.bossesDefeated?.reaper
     },
     {
         id: 'void_breaker',
         name: '虚空破灭',
-        icon: '🌌',
+        icon: 'orbit',
         description: '击败虚空领主。',
         check: (c) => !!c.run.bossesDefeated?.void_lord
     },
     {
         id: 'survive_5min',
         name: '五分钟之火',
-        icon: '⏱️',
+        icon: 'frost',
         description: '存活 5 分钟。',
         check: (c) => c.game.gameTime >= 300
     },
     {
         id: 'survive_10min',
         name: '十分钟泰坦',
-        icon: '🔥',
+        icon: 'armor',
         description: '存活 10 分钟。',
         check: (c) => c.game.gameTime >= 600
     },
     {
         id: 'survive_15min',
         name: '一刻钟',
-        icon: '⌛',
+        icon: 'crystal',
         description: '存活 15 分钟。',
         check: (c) => c.game.gameTime >= 900
     },
     {
         id: 'weapon_max',
         name: '精通',
-        icon: '🌟',
+        icon: 'star',
         description: '任意武器升到满级。',
         check: (c) => !!c.run.maxedWeapon
     },
     {
         id: 'untouchable',
         name: '滴水不漏',
-        icon: '🛡️',
+        icon: 'star-shield',
         description: '连续 60 秒不受伤害。',
         check: (c) => (c.run.longestUnhit || 0) >= 60
     },
     {
         id: 'xp_hoarder',
         name: '经验收藏家',
-        icon: '💎',
+        icon: 'crystal',
         description: '单局收集 100 颗经验球。',
         check: (c) => (c.run.orbsCollected || 0) >= 100
     },
     {
         id: 'level_20',
         name: '升级狂魔',
-        icon: '📈',
+        icon: 'might',
         description: '角色达到 20 级。',
         check: (c) => c.game.player?.level >= 20
     },
@@ -762,7 +762,7 @@ export const ACHIEVEMENTS = [
     {
         id: 'speed_demon',
         name: '速度恶魔',
-        icon: '💨',
+        icon: 'boots',
         description: '在现实时间 5 分钟内击败虚空领主。',
         check: (c) =>
             !!c.run.bossesDefeated?.void_lord && (c.run.realSecondsToVoidLord || Infinity) < 300
@@ -770,35 +770,35 @@ export const ACHIEVEMENTS = [
     {
         id: 'no_hit_boss',
         name: '无伤对决',
-        icon: '🕊️',
+        icon: 'armor',
         description: '在不受伤害的情况下击败任意 Boss。',
         check: (c) => !!c.run.noHitBoss
     },
     {
         id: 'max_all',
         name: '全员满级',
-        icon: '👑',
+        icon: 'star',
         description: '单局内所有武器栏位全部满级。',
         check: (c) => (c.run.maxedWeaponCount || 0) >= 6
     },
     {
         id: 'early_evolve',
         name: '抢先进化',
-        icon: '🔮',
+        icon: 'wand',
         description: '在 7 分钟前进化一把武器。',
         check: (c) => !!c.run.evolvedBefore?.sevenMin
     },
     {
         id: 'triple_build',
         name: '三重威胁',
-        icon: '🎲',
+        icon: 'blaster',
         description: '累计完成 3 种不同武器搭配的对局。',
         check: (c) => (c.game.save?.totals?.uniqueBuilds || 0) >= 3
     },
     {
         id: 'zen_5min',
         name: '禅意行者',
-        icon: '🧘',
+        icon: 'heart',
         description: '不拾取任何被动技能存活 5 分钟。',
         check: (c) => c.game.gameTime >= 300 && (c.run.passivesPicked || 0) === 0
     },
@@ -809,7 +809,7 @@ export const ACHIEVEMENTS = [
     {
         id: 'konami_code',
         name: '科乐美秘籍',
-        icon: '🎮',
+        icon: 'blaster',
         description: '发现传说中的作弊码，解锁复古射线枪。',
         hidden: true,
         check: (c) => !!c.run.konamiCode
@@ -817,7 +817,7 @@ export const ACHIEVEMENTS = [
     {
         id: 'speedrun_plus',
         name: '速通达人',
-        icon: '⚡',
+        icon: 'orbit',
         description: '在现实时间 5 分钟内击败一只大 Boss，解锁角色残影特效。',
         hidden: true,
         // The tracker sets `run.fastBossClear` whenever any boss falls in
@@ -830,7 +830,7 @@ export const ACHIEVEMENTS = [
     {
         id: 'pacifist_provoked',
         name: '和平主义者',
-        icon: '🕊️',
+        icon: 'heart',
         description: '零击杀存活 60 秒——让世界替你打工，解锁特殊 Boss 称号。',
         hidden: true,
         check: (c) => (c.run.pacifistTimer || 0) >= 60 && c.game.kills === 0

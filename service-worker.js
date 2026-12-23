@@ -12,7 +12,7 @@
 /* eslint-env serviceworker */
 /* global self, caches, fetch */
 
-const CACHE = 'survivor-zh-v3.3.2';
+const CACHE = 'survivor-zh-v3.4.0';
 const ASSETS = [
     './',
     './index.html',
@@ -35,7 +35,7 @@ const ASSETS = [
     './src/cheat.js',
     './src/combat.js',
     './src/daily.js',
-    './src/floor.js',
+    './src/art.js',
     './src/haptics.js',
     './src/keymap.js',
     './src/konami.js',
@@ -45,8 +45,43 @@ const ASSETS = [
     './src/spatial-hash.js',
     './src/stages.js',
     './src/tutorial.js',
-    './docs/hero.svg',
-    './docs/og-card.svg'
+    './assets/ui/title.webp',
+    './assets/ui/icon-192.png',
+    './assets/ui/icon-512.png',
+    './assets/maps/forest.webp',
+    './assets/maps/crypt.webp',
+    './assets/maps/tundra.webp',
+    './assets/sprites/player.png',
+    './assets/sprites/bat.png',
+    './assets/sprites/zombie.png',
+    './assets/sprites/skeleton.png',
+    './assets/sprites/wolf.png',
+    './assets/sprites/mage.png',
+    './assets/sprites/ghost.png',
+    './assets/sprites/whip.png',
+    './assets/sprites/wand.png',
+    './assets/sprites/knife.png',
+    './assets/sprites/orbit.png',
+    './assets/sprites/mine.png',
+    './assets/sprites/garlic.png',
+    './assets/sprites/frost.png',
+    './assets/sprites/boomerang.png',
+    './assets/sprites/soul.png',
+    './assets/sprites/star-shield.png',
+    './assets/sprites/armor.png',
+    './assets/sprites/blaster.png',
+    './assets/sprites/heart.png',
+    './assets/sprites/boots.png',
+    './assets/sprites/might.png',
+    './assets/sprites/crystal.png',
+    './assets/icons/ui-coin.png',
+    './assets/icons/ui-pause.png',
+    './assets/icons/ui-heart.png',
+    './assets/icons/ui-play.png',
+    './assets/icons/ui-settings.png',
+    './assets/icons/ui-star.png',
+    './assets/icons/ui-gem.png',
+    './assets/icons/ui-skill.png'
 ];
 
 self.addEventListener('install', (event) => {

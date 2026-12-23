@@ -9,6 +9,7 @@ import { Weapon } from './weapons.js';
 import { saveSave } from './storage.js';
 import { t } from './i18n.js';
 import { qualityIndex } from './affix.js';
+import { iconHtml } from './art.js';
 
 const TOGGLES = Object.freeze([
     ['invincible', 'cheatInvincible'],
@@ -50,7 +51,7 @@ export class CheatSystem {
         this.icon.id = 'cheatIcon';
         this.icon.className = 'cheat-icon';
         this.icon.type = 'button';
-        this.icon.textContent = '⚡';
+        this.icon.innerHTML = iconHtml('skill');
         this.icon.setAttribute('aria-label', t('cheatPanel'));
         container.appendChild(this.icon);
 
@@ -82,12 +83,20 @@ export class CheatSystem {
     }
 
     renderPanel() {
-        const toggles = TOGGLES.map(([key, label]) => `<button class="cheat-row" data-cheat="${key}" aria-pressed="${this.isActive(key)}">
+        const toggles = TOGGLES.map(
+            ([
+                key,
+                label
+            ]) => `<button class="cheat-row" data-cheat="${key}" aria-pressed="${this.isActive(key)}">
             <span>${t(label)}</span><i class="status-light ${this.isActive(key) ? 'on' : ''}"></i>
             <small>${this.isActive(key) ? t('enabled') : t('disabled')}</small>
-        </button>`).join('');
-        const actions = ACTIONS.map(([key, label]) => `<button class="cheat-action" data-cheat="${key}">${t(label)}</button>`).join('');
-        this.panel.innerHTML = `<header><strong>⚡ ${t('cheatPanel')}</strong><button data-cheat="close" aria-label="${t('close')}">×</button></header>
+        </button>`
+        ).join('');
+        const actions = ACTIONS.map(
+            ([key, label]) =>
+                `<button class="cheat-action" data-cheat="${key}">${t(label)}</button>`
+        ).join('');
+        this.panel.innerHTML = `<header><strong>${iconHtml('skill')} ${t('cheatPanel')}</strong><button data-cheat="close" aria-label="${t('close')}">×</button></header>
             <div class="cheat-grid">${actions}</div><div class="cheat-toggles">${toggles}</div>
             <p>${t('cheatHint')}</p>`;
     }
@@ -120,10 +129,14 @@ export class CheatSystem {
             return;
         }
         switch (key) {
-            case 'god': this.god(); break;
+            case 'god':
+                this.god();
+                break;
             case 'levels':
                 g.player.level += BALANCE.CHEAT_LEVELS;
-                g.player.expToNext = Math.floor(g.player.expToNext * Math.pow(BALANCE.EXP_GROWTH, BALANCE.CHEAT_LEVELS));
+                g.player.expToNext = Math.floor(
+                    g.player.expToNext * Math.pow(BALANCE.EXP_GROWTH, BALANCE.CHEAT_LEVELS)
+                );
                 g.player.recalculateStats();
                 break;
             case 'gold':
@@ -136,7 +149,11 @@ export class CheatSystem {
             case 'boss': {
                 const defs = Object.values(BOSSES);
                 const def = defs[Math.floor(Math.random() * defs.length)];
-                g._spawnBoss(def, g._computeDifficultyMults().hpMult, g._computeDifficultyMults().dmgMult);
+                g._spawnBoss(
+                    def,
+                    g._computeDifficultyMults().hpMult,
+                    g._computeDifficultyMults().dmgMult
+                );
                 break;
             }
             case 'waves':
@@ -153,8 +170,14 @@ export class CheatSystem {
     god() {
         const g = this.game;
         const unlocked = new Set(g.achievements.unlockedStartingWeapons());
-        const unlockable = new Set(Object.values(UNLOCKS).map((entry) => entry.weapon).filter(Boolean));
-        const defs = Object.values(WEAPONS).filter((d) => !unlockable.has(d.id) || unlocked.has(d.id));
+        const unlockable = new Set(
+            Object.values(UNLOCKS)
+                .map((entry) => entry.weapon)
+                .filter(Boolean)
+        );
+        const defs = Object.values(WEAPONS).filter(
+            (d) => !unlockable.has(d.id) || unlocked.has(d.id)
+        );
         const best = Math.max(...defs.map((d) => qualityIndex(d.quality)));
         const pool = defs.filter((d) => qualityIndex(d.quality) === best);
         const def = pool[Math.floor(Math.random() * pool.length)];
@@ -163,7 +186,11 @@ export class CheatSystem {
             if (g.player.weapons.length >= CONFIG.MAX_WEAPONS) {
                 let lowest = 0;
                 for (let i = 1; i < g.player.weapons.length; i++) {
-                    if (qualityIndex(g.player.weapons[i].def.quality) < qualityIndex(g.player.weapons[lowest].def.quality)) lowest = i;
+                    if (
+                        qualityIndex(g.player.weapons[i].def.quality) <
+                        qualityIndex(g.player.weapons[lowest].def.quality)
+                    )
+                        lowest = i;
                 }
                 g.player.weapons.splice(lowest, 1);
             }
@@ -210,7 +237,9 @@ export class CheatSystem {
         const title = document.getElementById('startTitle');
         title?.addEventListener('click', () => {
             const now = performance.now();
-            this.titleTaps = this.titleTaps.filter((time) => now - time < BALANCE.CHEAT_TITLE_WINDOW_MS);
+            this.titleTaps = this.titleTaps.filter(
+                (time) => now - time < BALANCE.CHEAT_TITLE_WINDOW_MS
+            );
             this.titleTaps.push(now);
             if (this.titleTaps.length >= BALANCE.CHEAT_TITLE_TAPS) {
                 this.titleTaps.length = 0;
@@ -234,7 +263,8 @@ export class CheatSystem {
 
         const container = document.getElementById('gameContainer');
         container.addEventListener('pointerdown', (event) => {
-            if (event.pointerType === 'touch') this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            if (event.pointerType === 'touch')
+                this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
             if (this.pointers.size === 2) this.pinchDistance = this.currentPinchDistance();
         });
         container.addEventListener('pointermove', (event) => {
@@ -267,7 +297,12 @@ export class CheatSystem {
         this.icon.addEventListener('pointerdown', (event) => {
             this.icon.setPointerCapture(event.pointerId);
             const rect = this.icon.getBoundingClientRect();
-            this.dragOrigin = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top };
+            this.dragOrigin = {
+                x: event.clientX,
+                y: event.clientY,
+                left: rect.left,
+                top: rect.top
+            };
             this.dragged = false;
         });
         this.icon.addEventListener('pointermove', (event) => {
@@ -277,8 +312,14 @@ export class CheatSystem {
             if (Math.hypot(dx, dy) > 5) this.dragged = true;
             if (!this.dragged) return;
             const parent = document.getElementById('gameContainer').getBoundingClientRect();
-            const left = Math.max(0, Math.min(parent.width - 52, this.dragOrigin.left - parent.left + dx));
-            const top = Math.max(0, Math.min(parent.height - 52, this.dragOrigin.top - parent.top + dy));
+            const left = Math.max(
+                0,
+                Math.min(parent.width - 52, this.dragOrigin.left - parent.left + dx)
+            );
+            const top = Math.max(
+                0,
+                Math.min(parent.height - 52, this.dragOrigin.top - parent.top + dy)
+            );
             this.icon.style.left = `${left}px`;
             this.icon.style.top = `${top}px`;
             this.icon.style.right = 'auto';

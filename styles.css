@@ -2175,6 +2175,449 @@ canvas {
 #gameContainer.portrait .cheat-panel {
     max-height: calc(100% - 100px);
 }
+
+/* TeleAI raster-art edition: quiet nocturnal surfaces, jade actions and gold. */
+:root {
+    --accent: #e9c77e;
+    --accent-strong: #ffd98f;
+    --primary: #277c64;
+    --primary-strong: #389b79;
+    --danger: #ef6d76;
+    --muted: #a6b8b3;
+    --border: rgba(221, 197, 139, 0.3);
+}
+html,
+body {
+    background:
+        radial-gradient(circle at 50% -10%, #263b50 0, transparent 45%),
+        linear-gradient(155deg, #101d2b, #09141c 65%, #111326);
+}
+#gameContainer {
+    border: 1px solid rgba(233, 199, 126, 0.45);
+    border-radius: 16px;
+    box-shadow: 0 22px 80px rgba(0, 0, 0, 0.52);
+}
+.overlay {
+    background: rgba(4, 12, 20, 0.7);
+    backdrop-filter: blur(8px);
+}
+.overlay-card,
+.settings-card {
+    color: #e9f2ed;
+    background: linear-gradient(150deg, rgba(20, 38, 47, 0.98), rgba(15, 23, 39, 0.98));
+    border: 1px solid rgba(233, 199, 126, 0.42);
+    border-radius: 20px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.58);
+}
+.overlay-card h1,
+.overlay-card h2,
+.settings-card h2 {
+    color: #f0d99f;
+}
+.btn,
+.settings-card button,
+.cheat-panel button {
+    min-height: 44px;
+    border: 1px solid rgba(233, 199, 126, 0.28) !important;
+    border-radius: 11px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+.btn.primary {
+    color: #f7fff9;
+    background: linear-gradient(135deg, #318c6c, #1f6658);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.btn.secondary {
+    color: #f3dca5;
+    background: rgba(233, 199, 126, 0.09);
+}
+.btn.ghost {
+    color: #dce9e3;
+    background: rgba(255, 255, 255, 0.045);
+    border-color: rgba(210, 228, 218, 0.18);
+}
+.btn:hover,
+.settings-card button:hover {
+    filter: brightness(1.12);
+}
+.instructions {
+    color: #bdcec6;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(210, 228, 218, 0.12);
+}
+.hud {
+    color: #edf6f0;
+    background: rgba(7, 22, 28, 0.84);
+    border: 1px solid rgba(233, 199, 126, 0.28);
+    border-radius: 13px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(7px);
+}
+.hud-sub,
+.bar-label {
+    color: #a9beb7;
+}
+.hp-bar,
+.exp-bar,
+.shield-bar {
+    border-color: rgba(4, 13, 19, 0.85);
+    background: rgba(4, 13, 19, 0.86);
+}
+.hp-fill {
+    background: linear-gradient(90deg, #37a47d, #83d6a4);
+}
+.exp-fill {
+    background: linear-gradient(90deg, #40a6bc, #9de6e1);
+    box-shadow: 0 0 10px rgba(100, 220, 220, 0.4);
+}
+.coin-pill,
+.menu-wallet,
+.wallet-pill {
+    color: #f2d89c;
+    background: rgba(233, 199, 126, 0.1);
+    border: 1px solid rgba(233, 199, 126, 0.35);
+}
+.coin-pill img,
+.menu-wallet img,
+.wallet-pill img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+.icon-btn {
+    display: grid;
+    place-items: center;
+    background: rgba(12, 30, 37, 0.92);
+}
+.icon-btn img {
+    width: 25px;
+    height: 25px;
+}
+.special-skill-btn {
+    display: none;
+    place-items: center;
+    background: rgba(24, 65, 65, 0.65);
+    border-color: rgba(233, 199, 126, 0.5);
+}
+.special-skill-btn img {
+    width: 52%;
+    height: 52%;
+    object-fit: contain;
+}
+@media (hover: none) and (pointer: coarse) {
+    .special-skill-btn {
+        display: grid;
+    }
+}
+.chip {
+    overflow: visible;
+    background: rgba(8, 24, 30, 0.88);
+    border-width: 2px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+.chip > img {
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+.chip-lvl {
+    color: #17251f;
+    background: #efd18e;
+}
+
+/* Main menu artwork */
+#startScreen {
+    background:
+        radial-gradient(circle at 50% 8%, rgba(70, 102, 124, 0.35), transparent 50%),
+        rgba(4, 12, 20, 0.9);
+}
+#startScreen .overlay-card.start-card {
+    width: min(900px, 94vw);
+    padding: 14px;
+    overflow-y: auto;
+    background: linear-gradient(160deg, rgba(17, 35, 43, 0.98), rgba(12, 22, 37, 0.99));
+}
+.title-hero {
+    position: relative;
+    height: 228px;
+    overflow: hidden;
+    border: 1px solid rgba(233, 199, 126, 0.32);
+    border-radius: 14px;
+    background: #172838;
+}
+.title-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(4, 12, 20, 0.04) 20%, rgba(5, 15, 25, 0.9) 100%);
+    pointer-events: none;
+}
+.title-hero > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 56%;
+    transform: scale(1.02);
+}
+.title-hero-copy {
+    position: absolute;
+    z-index: 1;
+    inset: auto 18px 15px;
+    text-align: left;
+}
+.title-kicker {
+    color: #d6e4dd;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+#startTitle {
+    margin: 4px 0 3px;
+    color: #ffe4a6 !important;
+    font-size: clamp(44px, 7vw, 70px) !important;
+    letter-spacing: 8px;
+    -webkit-text-stroke: 0;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.7) !important;
+    animation: none;
+}
+#startScreen .subtitle {
+    margin: 0;
+    color: #d4e4db;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+#startScreen .instructions {
+    margin: 12px 0 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.65;
+}
+#startScreen .instructions strong {
+    color: #efd18e;
+}
+.menu-status-row {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    gap: 10px;
+}
+.menu-status-row .menu-wallet {
+    margin: 0;
+    padding: 4px 11px;
+}
+.menu-edition {
+    color: #a8bdb5;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+.menu-build {
+    margin-left: auto;
+    color: #76948a;
+    font-size: 10px;
+}
+#startScreen .menu-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 7px 0 10px;
+}
+#startScreen .main-menu-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+#startScreen .btn {
+    padding: 9px 14px;
+    font-size: 13px;
+}
+#startScreen #btnStart {
+    grid-column: span 2;
+    font-size: 19px;
+    background: linear-gradient(135deg, #3b9b75, #236b5c);
+}
+.stage-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 4px;
+}
+.stage-chip img {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+#startScreen .hotkey-hint {
+    margin-top: 10px;
+    color: #718d84;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* Dynamic raster icons */
+.upgrade-icon {
+    width: 72px;
+    height: 72px;
+    margin: 4px 0 15px;
+    transform: none;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+}
+.upgrade-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.upgrade-option {
+    color: #263c37;
+    background: linear-gradient(155deg, #fffdf4, #e9e5d4);
+    border-width: 2px;
+}
+.upgrade-option .name {
+    color: #263c37;
+}
+.upgrade-option .desc {
+    color: #64766d;
+}
+.reroll-btn {
+    color: #f0d99f;
+    background: rgba(233, 199, 126, 0.1);
+}
+.ach-card {
+    background: rgba(255, 255, 255, 0.04);
+}
+.ach-card.earned {
+    background: rgba(233, 199, 126, 0.08);
+}
+.ach-card-icon {
+    height: 42px;
+}
+.ach-card-icon img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+.lock-label {
+    color: #899b94;
+    font-size: 11px;
+    line-height: 40px;
+}
+.ach-toast .ach-icon img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+.stage-card {
+    overflow: hidden;
+    padding: 9px;
+    color: #e7f0eb;
+    background: rgba(255, 255, 255, 0.04);
+}
+.stage-icon {
+    height: 100px;
+    margin-bottom: 9px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.stage-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.meta-icon img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+.run-event-banner img {
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+}
+.chest-box img {
+    width: 50px;
+    height: 50px;
+}
+.cheat-icon img,
+.cheat-panel header img {
+    width: 29px;
+    height: 29px;
+    object-fit: contain;
+}
+.cheat-panel header strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+#gameOver::before {
+    content: '';
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 18%, rgba(233, 199, 126, 0.4) 0 2px, transparent 3px),
+        radial-gradient(circle at 78% 24%, rgba(160, 210, 203, 0.35) 0 2px, transparent 3px),
+        radial-gradient(circle at 55% 10%, rgba(233, 199, 126, 0.3) 0 1px, transparent 2px);
+    font-size: 0;
+}
+
+@media (max-width: 700px) {
+    #startScreen .overlay-card.start-card {
+        padding: 10px;
+    }
+    .title-hero {
+        height: 170px;
+    }
+    .title-hero-copy {
+        inset: auto 13px 12px;
+    }
+    #startTitle {
+        font-size: 45px !important;
+        letter-spacing: 6px;
+    }
+    #startScreen .subtitle {
+        font-size: 11px;
+    }
+    #startScreen .main-menu-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+    #startScreen .menu-actions {
+        gap: 7px;
+    }
+    #startScreen .btn {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+    #startScreen #btnStart {
+        font-size: 17px;
+    }
+    .menu-edition {
+        font-size: 10px;
+    }
+    .upgrade-icon {
+        flex: 0 0 56px;
+        width: 56px;
+        height: 56px;
+        margin: 0;
+    }
+    .upgrade-option {
+        gap: 12px;
+    }
+    .stage-grid {
+        grid-template-columns: 1fr;
+    }
+    .stage-icon {
+        height: 112px;
+    }
+}
+@media (max-height: 720px) {
+    .title-hero {
+        height: 138px;
+    }
+    #startScreen .hotkey-hint {
+        display: none;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -2182,328 +2625,5 @@ canvas {
         animation-duration: 0.001ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
-    }
-}
-
-/* Mobile arena interface */
-:root {
-    --ink: #172d35;
-    --accent: #f4c66a;
-    --muted: #a8c3c4;
-    --border: #436268;
-}
-html,
-body {
-    background: radial-gradient(ellipse at 50% 15%, #27454a, #101e26 75%);
-}
-#gameContainer {
-    border: 0;
-    border-radius: 12px;
-    box-shadow: 0 12px 48px #07131999;
-}
-canvas {
-    image-rendering: auto;
-    background: #1a2830;
-}
-#gameContainer.portrait canvas {
-    position: static;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    transform: none;
-}
-.hud {
-    color: #eff9f3;
-    background: linear-gradient(145deg, #142d35ed, #10232be6);
-    border: 1px solid #83b6ae66;
-    border-radius: 14px;
-    box-shadow:
-        0 3px 0 #0a192466,
-        inset 0 1px 0 #c4e6d52b;
-    backdrop-filter: none;
-    text-shadow: none;
-    font-weight: 700;
-    line-height: 1.4;
-    padding: 9px 12px;
-}
-#topLeft {
-    top: 12px;
-    left: 12px;
-    min-width: 150px;
-}
-#topRight {
-    top: 12px;
-    right: 12px;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-}
-#topRight .coin-pill {
-    margin: 0;
-    padding: 3px 9px;
-    background: #48391f;
-    color: #ffe4a0;
-    border: 1px solid #c59d51;
-    font-size: 13px;
-}
-#topRight .icon-btn,
-#btnPause {
-    position: static;
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    border: 1px solid #71928e;
-    border-radius: 10px;
-    background: #29464c;
-    color: #ecf7ed;
-    font-size: 15px;
-}
-.hud-sub,
-.bar-label {
-    color: #a8c3c4;
-    font-size: 11px;
-}
-.hud .bar-label {
-    margin-top: 3px;
-}
-.hp-bar,
-.exp-bar {
-    width: 150px;
-    height: 8px;
-    border: 0;
-    background: #091a22;
-    border-radius: 9px;
-}
-.exp-fill {
-    background: linear-gradient(90deg, #c18b3a, #ffe29a);
-    box-shadow: none;
-}
-.hp-fill {
-    background: linear-gradient(90deg, #38a98d, #9de6ae);
-}
-#bottomLeft {
-    left: 12px;
-    bottom: 12px;
-}
-.chip {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    border-width: 1px;
-    font-size: 17px;
-}
-.chip-row {
-    gap: 5px;
-    margin-top: 5px;
-}
-.weapon-icons {
-    bottom: 12px;
-    right: 12px;
-}
-.weapon-icons .chip {
-    background: #17313be8;
-    backdrop-filter: none;
-}
-.chip-lvl {
-    font-size: 9px;
-    background: #122831;
-    color: #ffe1a0;
-}
-#startScreen {
-    background:
-        radial-gradient(ellipse at 50% 0, #47877e88, transparent 55%),
-        linear-gradient(160deg, #173b43ed, #101e2bed);
-}
-.overlay {
-    background: #0a1c25b8;
-    backdrop-filter: none;
-}
-.overlay-card,
-.settings-card {
-    background: linear-gradient(155deg, #f8f5df, #e6e9d1);
-    color: #20383a;
-    border: 2px solid #658079;
-    border-radius: 20px;
-    box-shadow:
-        0 5px 0 #10282d88,
-        0 16px 38px #07151b66;
-}
-#startTitle {
-    color: #f7dc95 !important;
-    -webkit-text-stroke: 1px #644c2b;
-    text-shadow: 0 3px 0 #8b6134 !important;
-    animation: none;
-}
-#startScreen .subtitle {
-    color: #42605b;
-}
-.btn,
-.settings-card button {
-    border: 1px solid #62796e !important;
-    border-radius: 11px;
-    box-shadow: 0 3px 0 #62796e;
-}
-.btn.primary,
-#btnStart {
-    color: #302718;
-    background: linear-gradient(180deg, #ffe49a, #e9b85e);
-    text-shadow: none;
-}
-.btn.secondary {
-    background: #b8ddc8;
-    color: #20383a;
-}
-.btn.ghost {
-    background: #f8f5e6;
-    color: #20383a;
-}
-.upgrade-option {
-    border-radius: 15px;
-    box-shadow: 0 3px 0 #62796e;
-}
-#upgradeOptions {
-    gap: 10px;
-}
-.joystick {
-    background: #17394375;
-    border: 2px solid #a1d5c777;
-    box-shadow: inset 0 0 0 8px #102a3544;
-}
-.joystick-knob {
-    background: #a6d5c588;
-    border: 1px solid #c8e7d9aa;
-}
-.special-skill-btn {
-    background: #314b55b8;
-    border: 2px solid #d9bb78aa;
-    color: #ffe3a2;
-}
-@media (max-width: 700px) and (orientation: portrait) {
-    #gameContainer.portrait {
-        border-radius: 0;
-    }
-    #topLeft {
-        top: max(8px, env(safe-area-inset-top));
-        left: 8px;
-        min-width: 0;
-    }
-    #topRight {
-        top: max(8px, env(safe-area-inset-top));
-        right: 8px;
-        gap: 5px;
-    }
-    .hud {
-        padding: 6px 8px;
-        border-radius: 11px;
-        font-size: 12px;
-    }
-    #topRight .coin-pill {
-        padding: 2px 5px;
-        font-size: 11px;
-    }
-    #topRight .icon-btn,
-    #btnPause {
-        width: 32px;
-        min-width: 32px;
-        height: 32px;
-    }
-    .hp-bar,
-    .exp-bar {
-        width: 100px;
-        height: 7px;
-    }
-    #bottomLeft {
-        left: 8px;
-        bottom: max(8px, env(safe-area-inset-bottom));
-    }
-    .weapon-icons {
-        right: 8px;
-        bottom: max(8px, env(safe-area-inset-bottom));
-        max-width: 44%;
-    }
-    .chip {
-        width: 25px;
-        height: 25px;
-        font-size: 13px;
-    }
-    .joystick {
-        left: 18px;
-        bottom: 76px;
-        width: 104px;
-        height: 104px;
-    }
-    .joystick-knob {
-        width: 43px;
-        height: 43px;
-    }
-    .special-skill-btn {
-        right: 22px;
-        bottom: 88px;
-        width: 72px;
-        height: 72px;
-        font-size: 26px;
-    }
-    .boss-hud {
-        top: 66px;
-        width: 75%;
-    }
-    .combo-hud {
-        top: 28%;
-        min-height: 75px;
-        padding: 5px;
-        width: 44px;
-    }
-    .combo-hud strong {
-        font-size: 18px;
-    }
-    #upgradeOptions {
-        grid-template-columns: 1fr;
-    }
-    .upgrade-option {
-        min-height: 90px;
-        padding: 8px 12px;
-    }
-    #startScreen .overlay-card {
-        overflow-y: auto;
-    }
-}
-
-.run-clock {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 6px 14px;
-    border: 1px solid #a7c6b880;
-    border-radius: 12px;
-    background: #142b32e8;
-    color: #ffe0a0;
-    font-size: 22px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 1px;
-    line-height: 1.3;
-}
-#topLeft #highScore {
-    display: none;
-}
-#topLeft .exp-bar {
-    margin: 3px 0;
-}
-@media (max-width: 700px) and (orientation: portrait) {
-    .run-clock {
-        top: max(8px, env(safe-area-inset-top));
-        padding: 5px 7px;
-        font-size: 16px;
-        letter-spacing: 0;
-    }
-    #topLeft {
-        max-width: 104px;
-    }
-    #topLeft .exp-bar {
-        width: 78px;
-    }
-    #topRight {
-        gap: 4px;
     }
 }

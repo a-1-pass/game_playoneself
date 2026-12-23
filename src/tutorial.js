@@ -53,7 +53,7 @@ export const TUTORIAL_STEPS = [
     {
         id: 'pause',
         title: '第 5 / 5 步 — 暂停',
-        body: '手机点右上角 ⏸ 暂停；电脑按 P 或 Esc，Esc 也能关闭大多数弹窗。现在试一下完成教学。',
+        body: '手机点右上角暂停按钮；电脑按 P 或 Esc，Esc 也能关闭大多数弹窗。现在试一下完成教学。',
         thresholdPauses: 1
     }
 ];

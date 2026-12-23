@@ -17,6 +17,7 @@
 
 import { BALANCE, CONFIG, formatNumber } from './config.js';
 import { ENEMIES } from './data.js';
+import { getEnemyArt, getPlayerArt } from './art.js';
 
 export class Player {
     constructor(x, y) {
@@ -316,44 +317,121 @@ export class Player {
         ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        // The hero is drawn in local coordinates for a consistent silhouette.
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.scale(this.size / 20, this.size / 20);
-        ctx.fillStyle = 'rgba(0,0,0,.35)';
-        ctx.beginPath();
-        ctx.ellipse(0, 15, 19, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#eab65e';
-        ctx.beginPath();
-        ctx.moveTo(-13, 0);
-        ctx.lineTo(-21, 14);
-        ctx.lineTo(20, 14);
-        ctx.lineTo(12, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#297c83';
-        ctx.strokeStyle = '#163a46';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, -4, 17, 19, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f2d5a1';
-        ctx.beginPath();
-        ctx.ellipse(0, -3, 11, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#19323c';
-        for (const x of [-5, 5]) {
+        const art = getPlayerArt();
+        if (art) {
+            const h = this.size * 5;
+            const w = h;
+            ctx.fillStyle = 'rgba(5,12,18,.32)';
             ctx.beginPath();
-            ctx.ellipse(x, -3, 2, 3, 0, 0, Math.PI * 2);
+            ctx.ellipse(
+                this.x,
+                this.y + this.size * 0.9,
+                this.size * 1.15,
+                this.size * 0.38,
+                0,
+                0,
+                Math.PI * 2
+            );
             ctx.fill();
+            ctx.drawImage(art, this.x - w / 2, this.y - h * 0.56, w, h);
+        } else {
+            // Canvas fallback while the local portrait is decoding.
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.scale((this.size / 20) * 1.25, (this.size / 20) * 1.25);
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#292335';
+            const oval = (x, y, rx, ry, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            };
+            const shape = (points, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(...points[0]);
+                for (const point of points.slice(1)) ctx.lineTo(...point);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            };
+            ctx.fillStyle = 'rgba(0,0,0,.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, 18, 19, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            shape(
+                [
+                    [-9, -1],
+                    [-20, 12],
+                    [-13, 11],
+                    [-23, 17],
+                    [-4, 13],
+                    [7, 3]
+                ],
+                '#b73550'
+            );
+            oval(-5, 15, 5, 4, '#38334b');
+            oval(7, 15, 5, 4, '#38334b');
+            shape(
+                [
+                    [-10, -2],
+                    [-15, 13],
+                    [-3, 16],
+                    [2, 9],
+                    [8, 15],
+                    [15, 12],
+                    [9, -3]
+                ],
+                '#f2e5cf'
+            );
+            shape(
+                [
+                    [-9, 2],
+                    [8, 2],
+                    [10, 6],
+                    [-11, 6]
+                ],
+                '#bd4050'
+            );
+            oval(-13, 4, 5, 7, '#f2e5cf');
+            oval(13, 3, 5, 7, '#f2e5cf');
+            oval(0, -11, 16, 15, '#312639');
+            oval(0, -9, 11, 10, '#f5d6b7');
+            shape(
+                [
+                    [-15, -13],
+                    [-10, -22],
+                    [2, -25],
+                    [13, -18],
+                    [15, -11],
+                    [7, -15],
+                    [2, -20],
+                    [-6, -13]
+                ],
+                '#382b42'
+            );
+            oval(0, -25, 5, 5, '#382b42');
+            shape(
+                [
+                    [-5, -23],
+                    [5, -23],
+                    [4, -20],
+                    [-5, -20]
+                ],
+                '#e6b75c'
+            );
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-8, -9);
+            ctx.lineTo(-3, -8);
+            ctx.moveTo(3, -8);
+            ctx.lineTo(8, -9);
+            ctx.stroke();
+            ctx.restore();
         }
-        ctx.fillStyle = '#ffe098';
-        ctx.beginPath();
-        ctx.arc(0, -20, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
         if (this.shield > 0) {
             ctx.strokeStyle = 'rgba(130,220,255,0.9)';
             ctx.lineWidth = 3;
@@ -781,48 +859,70 @@ export class Enemy {
 
     render(ctx) {
         ctx.save();
-        // Slowed foes get a cold cast.
-        if (this.flashTimer > 0) {
-            ctx.fillStyle = '#ffffff';
-        } else if (this.slowTimer > 0) {
-            ctx.fillStyle = '#88ccff';
-        } else if (this.burnTimer > 0) {
-            ctx.fillStyle = '#ff8a4c';
-        } else if (this.bomber && this.fuseArmed) {
-            // Blink red while the fuse is burning.
-            const blink = Math.floor(performance.now() / 120) % 2 === 0;
-            ctx.fillStyle = blink ? '#ffffff' : this.color;
+        const art = getEnemyArt(this.id);
+        if (art) {
+            const side = this.size * (this.boss ? 3.3 : 3.8);
+            ctx.fillStyle = 'rgba(5,10,18,.28)';
+            ctx.beginPath();
+            ctx.ellipse(
+                this.x,
+                this.y + this.size * 0.72,
+                this.size * 0.9,
+                this.size * 0.3,
+                0,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            ctx.globalAlpha = this.type?.ghost ? 0.88 : 1;
+            if (this.flashTimer > 0) ctx.filter = 'brightness(2.4) saturate(.4)';
+            ctx.drawImage(art, this.x - side / 2, this.y - side / 2, side, side);
+            ctx.filter = 'none';
+            ctx.globalAlpha = 1;
         } else {
-            ctx.fillStyle = this.color;
-        }
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-        if (!this.boss) {
-            ctx.strokeStyle = '#17232e';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-        }
+            // Slowed foes get a cold cast.
+            if (this.flashTimer > 0) {
+                ctx.fillStyle = '#ffffff';
+            } else if (this.slowTimer > 0) {
+                ctx.fillStyle = '#88ccff';
+            } else if (this.burnTimer > 0) {
+                ctx.fillStyle = '#ff8a4c';
+            } else if (this.bomber && this.fuseArmed) {
+                // Blink red while the fuse is burning.
+                const blink = Math.floor(performance.now() / 120) % 2 === 0;
+                ctx.fillStyle = blink ? '#ffffff' : this.color;
+            } else {
+                ctx.fillStyle = this.color;
+            }
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            if (!this.boss) {
+                ctx.strokeStyle = '#17232e';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
 
-        ctx.fillStyle = 'rgba(255,255,255,0.25)';
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 0.5, 0, Math.PI * 2);
-        ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.25)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size * 0.5, 0, Math.PI * 2);
+            ctx.fill();
 
-        if (!this.boss) {
-            ctx.fillStyle = '#1c2733';
-            for (const side of [-1, 1]) {
-                ctx.beginPath();
-                ctx.ellipse(
-                    this.x + side * this.size * 0.3,
-                    this.y,
-                    this.size * 0.12,
-                    this.size * 0.2,
-                    0,
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fill();
+            if (!this.boss) {
+                ctx.fillStyle = '#1c2733';
+                for (const side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.ellipse(
+                        this.x + side * this.size * 0.3,
+                        this.y,
+                        this.size * 0.12,
+                        this.size * 0.2,
+                        0,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fill();
+                }
             }
         }
 

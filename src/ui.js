@@ -18,6 +18,7 @@ import { runRating } from './combat.js';
 import { QUALITY_COLORS, qualityIndex } from './affix.js';
 import { t } from './i18n.js';
 import { getStage, listStages } from './stages.js';
+import { iconHtml } from './art.js';
 import { buildShareText, dailyStreakSummary, loadDailyHistory } from './daily.js';
 import {
     DEFAULT_KEYMAP,
@@ -122,7 +123,7 @@ export class UI {
                         .map(
                             (s) => `
                             <button class="stage-card ${s.id === currentId ? 'active' : ''}" data-stage="${s.id}">
-                                <div class="stage-icon">${s.icon}</div>
+                                <div class="stage-icon"><img src="./assets/maps/${s.id}.webp" alt="" /></div>
                                 <div class="stage-name">${s.name}</div>
                                 <div class="stage-desc">${s.description}</div>
                             </button>`
@@ -159,9 +160,16 @@ export class UI {
     updateStageChip(stageId) {
         if (!this.els.btnStageChip) return;
         const s = getStage(stageId);
-        // The chip carries the stage icon + name; we keep it short so the
-        // button stays one line at the default font size.
-        this.els.btnStageChip.textContent = `${s.icon} ${s.name}`;
+        // Keep real text for screen readers (and lightweight DOM test hosts),
+        // then prepend a decorative map thumbnail where the DOM supports it.
+        this.els.btnStageChip.textContent = s.name;
+        if (typeof this.els.btnStageChip.prepend === 'function') {
+            const img = document.createElement('img');
+            img.src = `./assets/maps/${s.id}.webp`;
+            img.alt = '';
+            img.setAttribute('aria-hidden', 'true');
+            this.els.btnStageChip.prepend(img);
+        }
         this.els.btnStageChip.dataset.stage = s.id;
     }
 
@@ -476,7 +484,7 @@ export class UI {
                         const got = !!unlocked[a.id];
                         return `
                             <div class="ach-card ${got ? 'earned' : 'locked'}">
-                                <div class="ach-card-icon">${got ? a.icon : '🔒'}</div>
+                                <div class="ach-card-icon">${got ? iconHtml(a.icon) : '<span class="lock-label">未解锁</span>'}</div>
                                 <div class="ach-card-name">${got ? a.name : '???'}</div>
                                 <div class="ach-card-desc">${a.description}</div>
                             </div>`;
@@ -576,7 +584,7 @@ export class UI {
                 `chip active quality-${it.quality || 'common'}` +
                 (it.level >= it.max ? ' maxed' : '');
             if (it.evolved) div.classList.add('evolved');
-            div.textContent = it.icon;
+            div.innerHTML = iconHtml(it.icon);
             const lvl = document.createElement('span');
             lvl.className = 'chip-lvl';
             lvl.textContent = it.level;
@@ -666,7 +674,7 @@ export class UI {
                         : t('passiveUpgradePreview');
                 if (isMaxed) div.classList.add('maxed');
                 div.setAttribute('aria-label', `${up.data.name}${label}. ${up.data.description}`);
-                div.innerHTML = `<div class="upgrade-icon">${up.data.icon}</div><div class="upgrade-copy">
+                div.innerHTML = `<div class="upgrade-icon">${iconHtml(up.data.icon)}</div><div class="upgrade-copy">
                     <div class="name">${up.data.name}${label}<span class="quality-name">${t(`quality_${quality}`)}</span></div>
                     <div class="desc">${up.data.description}</div>${evoHtml}<div class="affix-preview">${preview}</div></div>`;
                 const choose = () => {
@@ -701,7 +709,7 @@ export class UI {
         };
         if (reroll) {
             reroll.disabled = !!game.upgradeRerolled;
-            reroll.textContent = `🔄 ${t('freeReroll')} (1)`;
+            reroll.textContent = `${t('freeReroll')} (1)`;
             reroll.onclick = () => {
                 if (game.upgradeRerolled) return;
                 game.upgradeRerolled = true;
@@ -787,7 +795,7 @@ export class UI {
         const el = document.createElement('div');
         el.className = 'ach-toast';
         el.innerHTML = `
-            <div class="ach-icon">${ach.icon}</div>
+            <div class="ach-icon">${iconHtml(ach.icon)}</div>
             <div class="ach-body">
                 <div class="ach-title">${t('achievementUnlocked')}</div>
                 <div class="ach-name">${ach.name}</div>
@@ -1043,7 +1051,7 @@ export class UI {
             const started = performance.now();
             const roll = (now) => {
                 const p = Math.min(1, (now - started) / 900);
-                coinNode.textContent = `🪙 ${formatNumber(Math.floor(coinTarget * (1 - Math.pow(1 - p, 3))))}`;
+                coinNode.textContent = `金币 ${formatNumber(Math.floor(coinTarget * (1 - Math.pow(1 - p, 3))))}`;
                 if (p < 1 && this.els.gameOver.style.display !== 'none')
                     requestAnimationFrame(roll);
             };

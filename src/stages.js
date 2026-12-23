@@ -40,7 +40,7 @@ import { BOSSES, WAVES } from './data.js';
  * @typedef {Object} StageDef
  * @property {string} id             unique key, used in storage / URL
  * @property {string} name           display name
- * @property {string} icon           emoji shown on the picker
+ * @property {string} icon           map artwork key shown on the picker
  * @property {string} description    one-line tagline shown on the picker
  * @property {Object} background     palette overrides for the renderer
  * @property {string} background.fill        CSS hex for the canvas backdrop
@@ -59,9 +59,9 @@ export const STAGES = Object.freeze({
     FOREST: Object.freeze({
         id: 'forest',
         name: '低语森林',
-        icon: '🌲',
+        icon: 'forest',
         description: '默认森林地图，敌人搭配均衡，Boss 按时登场。',
-        background: { fill: '#24403e', gridAlpha: 0.04 },
+        background: { fill: '#1a1a2e', gridAlpha: 0.04 },
         musicStyle: 'forest',
         poolOverrides: {},
         extraEnemies: [],
@@ -70,9 +70,9 @@ export const STAGES = Object.freeze({
     CRYPT: Object.freeze({
         id: 'crypt',
         name: '沉没地穴',
-        icon: '🪦',
+        icon: 'crypt',
         description: '更黑暗，远程敌人更多，死神会在 4:00 提前找上你。',
-        background: { fill: '#29243a', gridAlpha: 0.025 },
+        background: { fill: '#0c0816', gridAlpha: 0.025 },
         musicStyle: 'crypt',
         // Bias spawns: more mages and illusionists, fewer melee chasers.
         poolOverrides: {
@@ -116,7 +116,7 @@ export const STAGES = Object.freeze({
     TUNDRA: Object.freeze({
         id: 'tundra',
         name: '冰封雪原',
-        icon: '❄️',
+        icon: 'tundra',
         description: '冰面湿滑（移速 -10%），野兽更硬（生命 +20%），寒气持续侵蚀。',
         background: { fill: '#2a3a4f', gridAlpha: 0.05 },
         musicStyle: 'forest',

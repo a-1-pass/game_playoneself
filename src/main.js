@@ -1,4 +1,3 @@
-import { drawFloor } from './floor.js';
 /**
  * @module main
  * @description Top-level orchestrator. Owns the `Game` instance, the
@@ -69,6 +68,7 @@ import { CheatSystem } from './cheat.js';
 import { MetaSystem } from './meta.js';
 import { AffixSystem, qualityIndex } from './affix.js';
 import { CombatDirector } from './combat.js';
+import { getEnemyArt, getStageArt } from './art.js';
 
 registerWeaponClass(Weapon);
 
@@ -84,37 +84,37 @@ function spriteKey(id, size) {
 }
 
 function getEnemySprite(def, size) {
-    const key = spriteKey(def.id, size);
+    const art = getEnemyArt(def.id);
+    // Keep fallback and decoded art in separate slots: an early fallback frame
+    // must never prevent the real sprite from appearing after image load.
+    const key = `${spriteKey(def.id, size)}@${art ? 'art' : 'fallback'}`;
     const cached = SPRITE_CACHE.get(key);
     if (cached) return cached;
     if (typeof document === 'undefined') return null; // SSR / test guard
     const pad = 4;
-    const d = size * 2 + pad * 2;
+    const spriteSize = art ? size * 3.8 : size * 2;
+    const d = Math.ceil(spriteSize + pad * 2);
     const off = document.createElement('canvas');
     off.width = d;
     off.height = d;
     const ox = d / 2;
     const oy = d / 2;
     const c = off.getContext('2d');
-    c.fillStyle = 'rgba(0,0,0,.28)';
-    c.beginPath();
-    c.ellipse(ox, oy + size * 0.72, size, size * 0.3, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = def.color || '#ff4444';
-    c.strokeStyle = '#263340';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.ellipse(ox, oy, size * 0.92, size, 0, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.25)';
-    c.beginPath();
-    c.ellipse(ox - size * 0.25, oy - size * 0.48, size * 0.42, size * 0.2, -0.3, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#28313c';
-    for (const dx of [-0.32, 0.32]) {
+    if (art) {
+        c.fillStyle = 'rgba(5,10,18,.28)';
         c.beginPath();
-        c.ellipse(ox + dx * size, oy, size * 0.13, size * 0.22, 0, 0, Math.PI * 2);
+        c.ellipse(ox, oy + size * 0.72, size * 0.9, size * 0.3, 0, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = def.ghost ? 0.88 : 1;
+        c.drawImage(art, ox - spriteSize / 2, oy - spriteSize / 2, spriteSize, spriteSize);
+    } else {
+        c.fillStyle = def.color || '#ff4444';
+        c.beginPath();
+        c.arc(ox, oy, size, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.25)';
+        c.beginPath();
+        c.arc(ox, oy, size * 0.5, 0, Math.PI * 2);
         c.fill();
     }
     SPRITE_CACHE.set(key, off);
@@ -582,20 +582,13 @@ export class Game {
     _resize() {
         const container = document.getElementById('gameContainer');
         if (!container) return;
-        const portrait = window.innerWidth <= 700 && window.innerHeight > window.innerWidth;
-        const w = Math.max(1, window.innerWidth - (portrait ? 0 : 16));
-        const h = Math.max(1, window.innerHeight - (portrait ? 0 : 16));
-        const width = portrait ? 600 : 1200;
-        const height = portrait ? Math.round((width * h) / w) : 800;
-        // Keep camera bounds inside the arena on exceptionally tall displays.
-        CONFIG.CANVAS_WIDTH = width;
-        CONFIG.CANVAS_HEIGHT = Math.min(height, CONFIG.ARENA_HEIGHT);
-        if (this.canvas.width !== CONFIG.CANVAS_WIDTH) this.canvas.width = CONFIG.CANVAS_WIDTH;
-        if (this.canvas.height !== CONFIG.CANVAS_HEIGHT) this.canvas.height = CONFIG.CANVAS_HEIGHT;
-        container.classList.toggle('portrait', portrait);
+        const w = Math.min(window.innerWidth - 16, CONFIG.CANVAS_WIDTH);
+        const h = Math.min(window.innerHeight - 16, CONFIG.CANVAS_HEIGHT);
         const scale = Math.min(w / CONFIG.CANVAS_WIDTH, h / CONFIG.CANVAS_HEIGHT);
-        container.style.width = `${CONFIG.CANVAS_WIDTH * scale}px`;
-        container.style.height = `${CONFIG.CANVAS_HEIGHT * scale}px`;
+        const portrait = window.innerWidth <= 700 && window.innerHeight > window.innerWidth;
+        container.classList.toggle('portrait', portrait);
+        container.style.width = `${portrait ? w : CONFIG.CANVAS_WIDTH * scale}px`;
+        container.style.height = `${portrait ? h : CONFIG.CANVAS_HEIGHT * scale}px`;
     }
 
     start() {
@@ -1982,7 +1975,7 @@ export class Game {
         ctx.save();
         ctx.translate(-this.camera.worldX + this.camera.x, -this.camera.worldY + this.camera.y);
 
-        drawFloor(ctx, this.camera);
+        this._drawGrid();
 
         for (const hazard of this.enemyHazards) hazard.render(ctx);
         for (const o of this.expOrbs) o.render(ctx);
@@ -2053,6 +2046,15 @@ export class Game {
      */
     _drawGrid() {
         const ctx = this.ctx;
+        const map = getStageArt(this.stageId);
+        if (map) {
+            ctx.drawImage(map, 0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
+            // A subtle cool shade preserves contrast for pale ghosts, cyan EXP
+            // crystals and attack telegraphs without hiding the generated art.
+            ctx.fillStyle = 'rgba(5,16,24,.18)';
+            ctx.fillRect(0, 0, CONFIG.ARENA_WIDTH, CONFIG.ARENA_HEIGHT);
+            return;
+        }
         const alpha = (getBackgroundFor(this.stageId).gridAlpha ?? 0.04).toFixed(3);
         ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
         ctx.lineWidth = 1;

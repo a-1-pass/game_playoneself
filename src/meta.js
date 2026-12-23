@@ -6,8 +6,16 @@
 import { BALANCE, formatNumber } from './config.js';
 import { saveSave } from './storage.js';
 import { t } from './i18n.js';
+import { iconHtml } from './art.js';
 
 const META_KEYS = Object.freeze(['attack', 'health', 'speed', 'experience', 'fortune']);
+const META_ICONS = Object.freeze({
+    attack: 'might',
+    health: 'heart',
+    speed: 'boots',
+    experience: 'crystal',
+    fortune: 'coin'
+});
 const EVENTS = Object.freeze(['doubleExp', 'coinRain', 'earlyBoss']);
 
 export function localDateKey(date = new Date()) {
@@ -94,7 +102,7 @@ export class MetaSystem {
             this.eventHost.className = 'run-event-banner pop-in';
             document.getElementById('gameContainer').appendChild(this.eventHost);
         }
-        this.eventHost.innerHTML = `<span>🎁 ${t('randomEvent')}</span><strong>${t(`event_${event}`)}</strong>`;
+        this.eventHost.innerHTML = `<span>${iconHtml('star')} ${t('randomEvent')}</span><strong>${t(`event_${event}`)}</strong>`;
         this.eventHost.style.display = 'flex';
     }
 
@@ -215,7 +223,7 @@ export class MetaSystem {
     }
 
     walletHtml() {
-        return `<div class="wallet-pill">🪙 <strong>${formatNumber(this.data.wallet)}</strong></div>`;
+        return `<div class="wallet-pill">${iconHtml('coin')} <strong>${formatNumber(this.data.wallet)}</strong></div>`;
     }
 
     updateWalletBadge() {
@@ -228,9 +236,9 @@ export class MetaSystem {
         const rows = META_KEYS.map((key) => {
             const level = this.data.upgrades[key] || 0;
             const maxed = level >= BALANCE.META_MAX_LEVEL;
-            const cost = maxed ? t('maxed') : `🪙 ${formatNumber(metaUpgradeCost(level))}`;
+            const cost = maxed ? t('maxed') : `金币 ${formatNumber(metaUpgradeCost(level))}`;
             return `<article class="meta-upgrade">
-                <div class="meta-icon">${{ attack: '⚔️', health: '❤️', speed: '👟', experience: '💎', fortune: '🪙' }[key]}</div>
+                <div class="meta-icon">${iconHtml(META_ICONS[key])}</div>
                 <div><strong>${t(`meta_${key}`)}</strong><small>${t(`metaDesc_${key}`)}</small>
                 <div class="meta-level-bar"><i style="width:${(level / BALANCE.META_MAX_LEVEL) * 100}%"></i></div>
                 <span>Lv.${level}/${BALANCE.META_MAX_LEVEL}</span></div>
@@ -250,13 +258,13 @@ export class MetaSystem {
         const days = Array.from({ length: 7 }, (_, i) => {
             const n = i + 1;
             return `<div class="checkin-day ${n < day || (checked && n <= day) ? 'earned' : ''} ${n === day ? 'today' : ''}">
-                <span>${t('day')} ${n} 天</span><strong>🪙 ${BALANCE.CHECKIN_REWARD_BASE * n}</strong></div>`;
+                <span>${t('day')} ${n} 天</span><strong>金币 ${BALANCE.CHECKIN_REWARD_BASE * n}</strong></div>`;
         }).join('');
         const quests = this.data.quests.items
             .map((q) => {
                 const done = q.progress >= q.target;
                 return `<article class="daily-quest ${q.claimed ? 'claimed' : ''}"><div><strong>${t(`quest_${q.id}`)}</strong>
-                <small>${formatNumber(Math.min(q.progress, q.target))}/${formatNumber(q.target)} · 🪙 ${q.reward}</small></div>
+                <small>${formatNumber(Math.min(q.progress, q.target))}/${formatNumber(q.target)} · 金币 ${q.reward}</small></div>
                 <button class="btn ${done && !q.claimed ? 'primary' : 'ghost'}" data-quest="${q.id}" ${!done || q.claimed ? 'disabled' : ''}>
                 ${q.claimed ? t('claimed') : done ? t('claim') : t('inProgress')}</button></article>`;
             })

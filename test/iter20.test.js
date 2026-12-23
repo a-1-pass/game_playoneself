@@ -2,7 +2,7 @@
 // regression and the unlock pipeline for the Retro Blaster weapon.
 //
 // Pure-Node where possible: the Konami detector and the achievement catalogue
-// are dependency-free, and EmojiRain's render path takes a canvas-2d-like ctx
+// are dependency-free, and ConfettiRain's render path takes a canvas-2d-like ctx
 // stub so we can exercise the math without a real <canvas>.
 
 import test from 'node:test';
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { AchievementTracker } from '../src/achievements.js';
 import { ACHIEVEMENTS, UNLOCKS, WEAPONS } from '../src/data.js';
-import { EffectLayer, EmojiRain } from '../src/effects.js';
+import { ConfettiRain, EffectLayer } from '../src/effects.js';
 import { KONAMI_SEQUENCE, KonamiDetector, normaliseKonamiKey } from '../src/konami.js';
 import { getStageModifiers } from '../src/stages.js';
 
@@ -204,17 +204,17 @@ test('iter20 achievements: resetRun zeroes konami + pacifist + fastBossClear', (
 });
 
 // ---------------------------------------------------------------------------
-// Emoji rain — burst cap, gravity, render with stub ctx, capped life.
+// Confetti rain — burst cap, gravity, render with stub ctx, capped life.
 // ---------------------------------------------------------------------------
-test('iter20 emoji rain: burst respects the max cap', () => {
-    const r = new EmojiRain();
+test('iter20 confetti rain: burst respects the max cap', () => {
+    const r = new ConfettiRain();
     r.burst(800, 600, 1000); // request way more than the cap
     assert.ok(r.drops.length <= r.max, 'never exceeds the per-instance cap');
     assert.ok(r.drops.length > 0, 'still spawns at least one drop');
 });
 
-test('iter20 emoji rain: drops fall and recycle when below the canvas', () => {
-    const r = new EmojiRain();
+test('iter20 confetti rain: drops fall and recycle when below the canvas', () => {
+    const r = new ConfettiRain();
     r.burst(800, 600, 6);
     const before = r.drops.length;
     // Force every drop way below the visible area in one big tick.
@@ -223,20 +223,20 @@ test('iter20 emoji rain: drops fall and recycle when below the canvas', () => {
     assert.ok(r.drops.length < before, 'recycled at least some drops past the bottom');
 });
 
-test('iter20 emoji rain: update without a height arg is still safe', () => {
-    const r = new EmojiRain();
+test('iter20 confetti rain: update without a height arg is still safe', () => {
+    const r = new ConfettiRain();
     r.burst(800, 600, 4);
     assert.doesNotThrow(() => r.update(0.016));
 });
 
-test('iter20 emoji rain: render is a no-op with no drops + null ctx', () => {
-    const r = new EmojiRain();
+test('iter20 confetti rain: render is a no-op with no drops + null ctx', () => {
+    const r = new ConfettiRain();
     assert.doesNotThrow(() => r.render(null));
     assert.equal(r.isActive(), false);
 });
 
-test('iter20 emoji rain: render walks every drop through the stub ctx', () => {
-    const r = new EmojiRain();
+test('iter20 confetti rain: render walks every drop through the stub ctx', () => {
+    const r = new ConfettiRain();
     r.burst(800, 600, 5);
     let fillCalls = 0;
     const ctx = {
@@ -244,10 +244,8 @@ test('iter20 emoji rain: render walks every drop through the stub ctx', () => {
         restore: () => {},
         translate: () => {},
         rotate: () => {},
-        fillText: () => fillCalls++,
-        set font(_v) {},
-        set textAlign(_v) {},
-        set textBaseline(_v) {}
+        fillRect: () => fillCalls++,
+        set fillStyle(_v) {}
     };
     r.render(ctx);
     assert.equal(fillCalls, r.drops.length);
@@ -255,9 +253,9 @@ test('iter20 emoji rain: render walks every drop through the stub ctx', () => {
 
 test('iter20 EffectLayer.celebrate: triggers rain + a light flash', () => {
     const fx = new EffectLayer();
-    assert.equal(fx.emojiRain.isActive(), false);
+    assert.equal(fx.confettiRain.isActive(), false);
     fx.celebrate(1200, 800);
-    assert.equal(fx.emojiRain.isActive(), true);
+    assert.equal(fx.confettiRain.isActive(), true);
     assert.ok(fx.flash.alpha > 0, 'celebrate also fires a soft flash');
 });
 

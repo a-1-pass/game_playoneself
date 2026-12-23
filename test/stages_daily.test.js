@@ -166,11 +166,11 @@ test('daily: buildShareText contains stage label, time, and a 7-tile grid', () =
     const text = buildShareText(entry, {});
     assert.ok(text.includes('沉没地穴'), 'share should label the stage');
     assert.ok(text.includes('05:05'), 'share should encode 5:05 mm:ss');
-    // 7 tiles on the grid line.
+    // Seven Chinese rating cells on the grid line.
     const lines = text.split('\n');
-    const grid = lines.find((l) => /^[\u{1F7E9}\u{1F7E8}\u{1F7EB}⬛]+$/u.test(l));
-    assert.ok(grid, 'share should include an emoji grid line');
-    assert.equal([...grid].length, 7, 'grid should be exactly 7 tiles');
+    const grid = lines.find((l) => /^[优良中差—]+$/u.test(l));
+    assert.ok(grid, 'share should include a Chinese rating grid line');
+    assert.equal([...grid].length, 7, 'grid should be exactly 7 cells');
 });
 
 // ---------------------------------------------------------------------------

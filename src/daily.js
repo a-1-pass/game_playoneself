@@ -221,19 +221,17 @@ function nextDayKey(key) {
 }
 
 // ---------------------------------------------------------------------------
-// Wordle-style share. We don't have a public reference cohort to compare
-// against, so the "grid" instead encodes the player's *own* recent days as
-// emoji tiles: 🟩 = top quartile vs their 14-day median, 🟨 = above median,
-// 🟫 = below, ⬛ = far below. This keeps the share fully offline and
-// deterministic from the user's own history.
+// Compact Chinese share ratings compare only the player's own recent days:
+// 优 = top quartile, 良 = above median, 中 = below, 差 = far below.
+// Fully offline and deterministic, with no emoji-font dependency.
 // ---------------------------------------------------------------------------
 function tileFor(value, median) {
-    if (median <= 0) return value > 0 ? '🟩' : '⬛';
+    if (median <= 0) return value > 0 ? '优' : '差';
     const r = value / median;
-    if (r >= 1.5) return '🟩';
-    if (r >= 1.0) return '🟨';
-    if (r >= 0.5) return '🟫';
-    return '⬛';
+    if (r >= 1.5) return '优';
+    if (r >= 1.0) return '良';
+    if (r >= 0.5) return '中';
+    return '差';
 }
 
 /**
@@ -253,17 +251,12 @@ export function buildShareText(entry, history) {
         .sort((a, b) => a - b);
     const median = times.length ? times[Math.floor(times.length / 2)] : entry.timeSurvived || 1;
 
-    // Build a 7-tile grid of the last seven recorded days for that stage so
-    // the share visually echoes Wordle's compact layout. Pad with ⬛ if we
-    // have fewer entries than that.
+    // Seven Chinese rating cells for the latest seven recorded days.
     const recent = sameStage
         .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
         .slice(-7);
-    // Each tile is a multi-code-unit emoji; slice/substring would truncate
-    // mid-surrogate-pair. Use Array.from + array slice to operate on user-
-    // perceived characters and rejoin afterwards.
     const tiles = recent.map((e) => tileFor(e.timeSurvived || 0, median));
-    while (tiles.length < 7) tiles.push('⬛');
+    while (tiles.length < 7) tiles.push('—');
     const padded = tiles.slice(0, 7).join('');
 
     const mm = Math.floor((entry.timeSurvived || 0) / 60)
@@ -274,7 +267,7 @@ export function buildShareText(entry, history) {
         .padStart(2, '0');
     const stageLabel =
         entry.stage === 'crypt' ? '沉没地穴' : entry.stage === 'tundra' ? '冰封雪原' : '低语森林';
-    const result = entry.won ? '🏆 胜利' : `⏱ ${mm}:${ss}`;
+    const result = entry.won ? '胜利' : `存活 ${mm}:${ss}`;
     const lines = [
         `幸存者·每日挑战 ${entry.date} · ${stageLabel}`,
         `${result} · 等级 ${entry.level || 1} · 击杀 ${entry.kills || 0}`,

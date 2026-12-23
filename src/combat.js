@@ -6,6 +6,7 @@
 import { BALANCE, CONFIG, formatNumber } from './config.js';
 import { Pool } from './pool.js';
 import { t } from './i18n.js';
+import { iconHtml } from './art.js';
 
 function resetTelegraph(o, x, y, radius, color, delay, fn) {
     o.x = x;
@@ -251,7 +252,7 @@ export class CombatDirector {
             host.className = 'overlay chest-screen';
             document.getElementById('gameContainer').appendChild(host);
         }
-        host.innerHTML = `<div class="chest-modal pop-in"><div class="chest-art" id="chestArt"><div class="chest-lid"></div><div class="chest-box">🪙</div><div class="chest-burst"></div></div>
+        host.innerHTML = `<div class="chest-modal pop-in"><div class="chest-art" id="chestArt"><div class="chest-lid"></div><div class="chest-box">${iconHtml('coin')}</div><div class="chest-burst"></div></div>
             <h2>${t('eliteChest')}</h2><p id="chestReward">${t('chestReady')}</p>
             <button class="btn primary" id="openChestBtn">${t('openChest')}</button>
             <button class="btn ghost" id="closeChestBtn" style="display:none">${t('continue')}</button></div>`;
@@ -281,7 +282,7 @@ export class CombatDirector {
                 const weapon = candidates[Math.floor(Math.random() * candidates.length)];
                 weapon.levelUp();
                 this.game.affixes.onWeaponLevel(weapon);
-                return `${weapon.icon} ${weapon.name} Lv.${weapon.level}`;
+                return `${weapon.name} Lv.${weapon.level}`;
             }
         }
         if (roll < 0.75) {
@@ -294,7 +295,7 @@ export class CombatDirector {
             baseCoins * (1 + (this.game.player?.affixStats?.chestGoldPct || 0))
         );
         this.game.meta.addCoins(coins);
-        return `🪙 +${coins}`;
+        return `金币 +${coins}`;
     }
 
     closeChest() {
