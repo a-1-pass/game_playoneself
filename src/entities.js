@@ -464,18 +464,34 @@ export function registerWeaponClass(_cls) {
 // Enemy
 // ---------------------------------------------------------------------------
 /**
- * 后期小兵机制：第 2 波起获得突击，第 4/6/8 波加入散射、锁足法阵和闪现。
- * 只改变攻击方式，不用纯血量膨胀代替难度；同一小兵最多获得一种额外机制。
+ * 特殊小兵按玩家等级进化：5 级突击，8/11/14 级加入散射、锁足法阵和闪现。
+ * 总体出现率随等级提高，具体机制按权重抽取；同一小兵最多获得一种额外机制。
  */
-export function assignLateSkill(enemy, waveNumber, rng = Math.random) {
-    if (enemy.boss || waveNumber < 2) return null;
-    const chance = Math.min(0.75, 0.25 + (waveNumber - 2) * 0.04);
+export const LATE_SKILL_TABLE = Object.freeze([
+    Object.freeze({ id: 'dash', minLevel: 5, weight: 100 }),
+    Object.freeze({ id: 'volley', minLevel: 8, weight: 45 }),
+    Object.freeze({ id: 'snare', minLevel: 11, weight: 30 }),
+    Object.freeze({ id: 'blink', minLevel: 14, weight: 20 })
+]);
+
+export function assignLateSkill(enemy, playerLevel, rng = Math.random) {
+    const level = Math.max(1, Math.floor(Number(playerLevel) || 1));
+    if (enemy.boss || level < LATE_SKILL_TABLE[0].minLevel) return null;
+    const chance = Math.min(0.65, 0.18 + (level - 5) * 0.025);
     if (rng() >= chance) return null;
-    const pool = ['dash'];
-    if (waveNumber >= 4) pool.push('volley');
-    if (waveNumber >= 6) pool.push('snare');
-    if (waveNumber >= 8) pool.push('blink');
-    enemy.lateSkill = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+
+    const pool = LATE_SKILL_TABLE.filter((skill) => level >= skill.minLevel);
+    const totalWeight = pool.reduce((sum, skill) => sum + skill.weight, 0);
+    let roll = rng() * totalWeight;
+    let selected = pool[0];
+    for (const skill of pool) {
+        roll -= skill.weight;
+        if (roll < 0) {
+            selected = skill;
+            break;
+        }
+    }
+    enemy.lateSkill = selected.id;
     enemy.skillTimer = 0.8 + rng() * 1.6;
     return enemy.lateSkill;
 }
@@ -526,7 +542,7 @@ export class Enemy {
         this.burnDps = 0;
         // Flag used to mark clone-spawned enemies so they don't re-clone.
         this.isClone = false;
-        // Late-run mutation, assigned by the wave director at spawn time.
+        // Late-run mutation, assigned from the player's level at spawn time.
         this.lateSkill = null;
         this.skillTimer = 0;
         this.skillActive = 0;

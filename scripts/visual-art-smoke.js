@@ -76,7 +76,12 @@ async function main() {
             const g = window.__vsGame;
             const container = document.getElementById('gameContainer');
             const fire = (type, x, y) => {
-                const point = new Touch({ identifier: 19, target: container, clientX: x, clientY: y });
+                const point = new Touch({
+                    identifier: 19,
+                    target: container,
+                    clientX: x,
+                    clientY: y
+                });
                 container.dispatchEvent(
                     new TouchEvent(type, {
                         changedTouches: [point],
@@ -91,7 +96,11 @@ async function main() {
             const moved = g.input.touchVec.x < -0.2 && g.input.touchVec.y < -0.2;
             const floated = document.getElementById('joystickBase').style.top !== '';
             fire('touchend', 275, 450);
-            return { moved, floated, released: g.input.touchVec.x === 0 && g.input.touchVec.y === 0 };
+            return {
+                moved,
+                floated,
+                released: g.input.touchVec.x === 0 && g.input.touchVec.y === 0
+            };
         });
         assert.deepEqual(touch, { moved: true, floated: true, released: true });
 
@@ -135,7 +144,7 @@ async function main() {
                     1
                 );
                 enemy.hp = enemy.maxHp = 50000;
-                if (i % 3 === 0) assignLateSkill(enemy, 8, () => (i % 4) / 4);
+                if (i % 3 === 0) assignLateSkill(enemy, 16, () => (i % 4) / 4);
                 g.enemies.push(enemy);
             }
             const bossDef = Object.values(BOSSES)[2];

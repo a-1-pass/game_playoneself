@@ -1695,7 +1695,7 @@ export class Game {
         const x = this.player.x + Math.cos(angle) * dist;
         const y = this.player.y + Math.sin(angle) * dist;
         const enemy = new Enemy(x, y, type, hpMult, dmgMult);
-        assignLateSkill(enemy, this.waveNumber, frnd);
+        assignLateSkill(enemy, this.player.level, frnd);
         if (
             Math.random() <
             Math.min(

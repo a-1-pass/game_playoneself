@@ -49,38 +49,55 @@ test('late game: initial XP base is centralized and increased', () => {
     assert.equal(player.expToNext, BALANCE.EXP_BASE);
 });
 
-test('late game: mutations unlock by wave instead of only scaling HP', () => {
+test('late game: dash unlocks at player level 5 and later skills use weights', () => {
     const early = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     assert.equal(
-        assignLateSkill(early, 1, () => 0),
+        assignLateSkill(early, 4, () => 0),
         null
     );
 
     const dasher = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     assert.equal(
-        assignLateSkill(dasher, 2, () => 0),
+        assignLateSkill(dasher, 5, () => 0),
         'dash'
     );
 
-    const caster = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
-    const casterRolls = [0, 0.99, 0.5];
+    const noMutation = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
     assert.equal(
-        assignLateSkill(caster, 6, () => casterRolls.shift()),
+        assignLateSkill(noMutation, 5, () => 0.18),
+        null
+    );
+
+    const caster = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
+    const casterRolls = [0, 160 / 175, 0.5];
+    assert.equal(
+        assignLateSkill(caster, 11, () => casterRolls.shift()),
         'snare'
     );
 
     const blinker = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
-    const blinkRolls = [0, 0.99, 0.5];
+    const blinkRolls = [0, 185 / 195, 0.5];
     assert.equal(
-        assignLateSkill(blinker, 8, () => blinkRolls.shift()),
+        assignLateSkill(blinker, 14, () => blinkRolls.shift()),
         'blink'
     );
 
     const boss = new Enemy(0, 0, BOSSES.REAPER, 1, 1);
     assert.equal(
-        assignLateSkill(boss, 8, () => 0),
+        assignLateSkill(boss, 20, () => 0),
         null
     );
+});
+
+test('late game: level 8 dash/volley appearance follows 100:45 weights', () => {
+    const counts = { dash: 0, volley: 0 };
+    for (let i = 0; i < 1450; i++) {
+        const enemy = new Enemy(0, 0, ENEMIES.BAT, 1, 1);
+        const rolls = [0, (i + 0.5) / 1450, 0.5];
+        const skill = assignLateSkill(enemy, 8, () => rolls.shift());
+        counts[skill]++;
+    }
+    assert.deepEqual(counts, { dash: 1000, volley: 450 });
 });
 
 test('late game: regular ranged enemies upgrade to 3/5-shot spreads by wave', () => {
