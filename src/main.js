@@ -19,6 +19,7 @@ import { BALANCE, CONFIG, Difficulty, GameState } from './config.js';
 import { ACHIEVEMENTS, BOSSES, ENEMIES, WAVES, WEAPONS } from './data.js';
 import {
     Enemy,
+    EnemyProjectile,
     ExpOrb,
     FloatingText,
     Particle,
@@ -602,7 +603,9 @@ export class Game {
         this.upgradePity = 0;
         this.upgradeRerolled = false;
         // 个人版：开局立即送一次三选一，第一秒就开始构筑（教学/回放除外）。
+        // 开局卡池不受稀有度等级限制，可能直接出史诗/传说/神话。
         this._pendingLevelUps = this.tutorial?.active || this.replayActive ? 0 : 1;
+        this._openingDraft = this._pendingLevelUps > 0;
         this.enemies = [];
         this.projectiles = [];
         this.enemyProjectiles = [];
@@ -1614,6 +1617,7 @@ export class Game {
         }
         this.affixes.recalculate();
         this.ui.hideLevelUp();
+        this._openingDraft = false; // 开局卡池仅限第一次三选一
         this.state = GameState.PLAYING;
         this.lastTime = performance.now();
     }
@@ -1745,9 +1749,16 @@ export class Game {
 
     // --- Helpers ----------------------------------------------------------
     dropExp(x, y, amount) {
+        // 个人版：经验价值随对局时间指数膨胀，拉长升级线的同时保证后期可升级。
+        const scaled = Math.max(
+            1,
+            Math.round(
+                amount * Math.pow(BALANCE.EXP_ORB_MINUTE_GROWTH, Math.floor(this.gameTime / 60))
+            )
+        );
         const lifetime =
             CONFIG.EXP_ORB_LIFETIME * (1 + (this.player?.affixStats?.orbLifetimePct || 0));
-        this.expOrbs.push(new ExpOrb(x, y, amount, lifetime));
+        this.expOrbs.push(new ExpOrb(x, y, scaled, lifetime));
     }
     createParticles(x, y, color, n) {
         if (this.save.settings.reducedMotion) n = Math.min(n, 2);
@@ -1798,6 +1809,33 @@ export class Game {
                 );
             }
             this.createParticles(boss.x, boss.y, '#aa33ff', 20);
+        } else if (boss.ability === 'barrage') {
+            // 个人版高难 Boss：先冲锋逼走位，0.3s 预警后放出环形弹幕；
+            // 阶段越高弹幕越密，硬吃一轮非死即残。
+            const phase = boss.bossPhase || 0;
+            const dx = this.player.x - boss.x;
+            const dy = this.player.y - boss.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const lunge = 100 + phase * 40;
+            boss.x += (dx / d) * lunge;
+            boss.y += (dy / d) * lunge;
+            this.createParticles(boss.x, boss.y, '#ff2266', 20);
+            this.combat?.telegraph(boss.x, boss.y, 150, '#ff2266', () => {
+                const count = (boss.type.barrageCount || 12) + phase * 6;
+                const pspeed = boss.type.barrageSpeed || 160;
+                const pdamage =
+                    (boss.type.barrageDamage || boss.damage * 0.6) * (this.enemyDmgMult || 1);
+                const offset = Math.random() * Math.PI * 2;
+                for (let i = 0; i < count; i++) {
+                    const a = offset + (i / count) * Math.PI * 2;
+                    this.enemyProjectiles.push(
+                        new EnemyProjectile(boss.x, boss.y, a, pspeed, pdamage)
+                    );
+                }
+                this.createParticles(boss.x, boss.y, '#ff2266', 24);
+                this.shake?.(0.2);
+                this.audio?.bossWarn?.();
+            });
         } else if (boss.ability === 'charge') {
             const dx = this.player.x - boss.x;
             const dy = this.player.y - boss.y;

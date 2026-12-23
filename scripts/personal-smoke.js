@@ -96,13 +96,33 @@ async function main() {
         await page.click('[data-cheat="close"]');
         await page.click('#btnStart');
         await page.waitForTimeout(300);
+        const draftRarity = await page.evaluate(() => {
+            const g = window.__vsGame;
+            const options = document.getElementById('upgradeOptions');
+            const countHighQuality = () => {
+                g.ui.showLevelUp(g.player, () => {}, g);
+                return options.querySelectorAll(
+                    '.quality-epic, .quality-legendary, .quality-mythic'
+                ).length;
+            };
+            let openingHigh = 0;
+            for (let i = 0; i < 40; i++) openingHigh += countHighQuality();
+            g._openingDraft = false;
+            let normalLevelOneHigh = 0;
+            for (let i = 0; i < 20; i++) normalLevelOneHigh += countHighQuality();
+            g._openingDraft = true;
+            g.ui.showLevelUp(g.player, () => {}, g);
+            return { openingHigh, normalLevelOneHigh };
+        });
+        assert.ok(draftRarity.openingHigh > 0, JSON.stringify(draftRarity));
+        assert.equal(draftRarity.normalLevelOneHigh, 0, JSON.stringify(draftRarity));
         const newAffixEffects = await page.evaluate(async () => {
             const g = window.__vsGame;
             const p = g.player;
             const w = p.weapons[0];
             const { BALANCE, CONFIG } = await import('./src/config.js');
             const { Enemy, ExpOrb, Projectile } = await import('./src/entities.js');
-            const { ENEMIES, WEAPONS } = await import('./src/data.js');
+            const { BOSSES, ENEMIES, WEAPONS } = await import('./src/data.js');
             g.state = 'paused';
             p.expToNext = 1000000000;
             const equip = (id) => {
@@ -163,6 +183,22 @@ async function main() {
             }
             const eliteSpawn = g.enemies.length === 1 && g.enemies[0].elite === true;
 
+            const originalCombat = g.combat;
+            const originalEnemyProjectiles = g.enemyProjectiles;
+            g.enemyProjectiles = [];
+            g.combat = { telegraph: (_x, _y, _radius, _color, fn) => fn() };
+            g.onBossAbility({
+                x: p.x + 200,
+                y: p.y,
+                ability: 'barrage',
+                bossPhase: 0,
+                type: BOSSES.BLOOD_TYRANT,
+                damage: BOSSES.BLOOD_TYRANT.damage
+            });
+            const barrage = g.enemyProjectiles.length === BOSSES.BLOOD_TYRANT.barrageCount;
+            g.enemyProjectiles = originalEnemyProjectiles;
+            g.combat = originalCombat;
+
             w.affixes = [];
             g.affixes.recalculate(p);
             p.hp = p.maxHp;
@@ -171,7 +207,16 @@ async function main() {
             g.enemies = [];
             g.expOrbs = [];
             g.state = 'playing';
-            return { burn, barrier, revival, expHeal, orbLifetime, projectileSpeed, eliteSpawn };
+            return {
+                burn,
+                barrier,
+                revival,
+                expHeal,
+                orbLifetime,
+                projectileSpeed,
+                eliteSpawn,
+                barrage
+            };
         });
         assert.ok(Object.values(newAffixEffects).every(Boolean), JSON.stringify(newAffixEffects));
         await page.click('#cheatIcon');

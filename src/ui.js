@@ -598,11 +598,13 @@ export class UI {
         const renderPicks = () => {
             locked = false;
             options.innerHTML = '';
-            const pool = buildUpgradePool(player);
+            // 个人版：开局卡池不受稀有度等级限制，可能直接出史诗/传说/神话。
+            const unrestricted = !!game?._openingDraft;
+            const pool = buildUpgradePool(player, unrestricted);
             const liveCount = pool.filter((p) => isUpgradeLive(player, p)).length;
             const livePool = pool.slice(0, liveCount);
             const maxedPool = pool.slice(liveCount);
-            const picks = pickWeightedN(livePool, 3, player.level || 1);
+            const picks = pickWeightedN(livePool, 3, player.level || 1, unrestricted);
             while (picks.length < 3 && maxedPool.length) {
                 const i = Math.floor(Math.random() * maxedPool.length);
                 picks.push(maxedPool.splice(i, 1)[0]);
@@ -612,8 +614,8 @@ export class UI {
                     const existing = player.weapons.find((w) => w.id === def.id);
                     return (
                         qualityIndex(def.quality) >= 2 &&
-                        // 保底同样受等级门槛限制，不会提前跳出传说。
-                        qualityUnlocked(player.level || 1, def.quality) &&
+                        // 保底同样受等级门槛限制（开局卡池除外），不会提前跳出传说。
+                        (unrestricted || qualityUnlocked(player.level || 1, def.quality)) &&
                         (!existing || existing.level < CONFIG.WEAPON_MAX_LEVEL)
                     );
                 });
@@ -1154,7 +1156,7 @@ export class UI {
     }
 }
 
-function buildUpgradePool(player) {
+function buildUpgradePool(player, unrestricted = false) {
     // Two tiers: live (selectable) upgrades first, then "maxed" cards as a
     // visible reminder of mastery. The level-up screen still prefers `live`,
     // so the player rarely sees a maxed card unless their build is full.
@@ -1170,7 +1172,7 @@ function buildUpgradePool(player) {
             }
         } else if (
             player.weapons.length < CONFIG.MAX_WEAPONS &&
-            qualityUnlocked(player.level || 1, weapon.quality)
+            (unrestricted || qualityUnlocked(player.level || 1, weapon.quality))
         ) {
             // 个人版：未解锁品质的新武器不进池，避免 1 级就出传说。
             live.push({ type: 'weapon', data: weapon });
@@ -1210,8 +1212,10 @@ function qualityUnlocked(level, quality) {
  * 个人版：稀有度权重随等级递增。
  * 前期白/蓝为主；3 级起史诗权重上升，6 级起传说，10 级起神话。
  */
-function upgradeWeight(up, level) {
+function upgradeWeight(up, level, unrestricted = false) {
     const qi = qualityIndex(up.data.quality || (up.type === 'passive' ? 'rare' : 'common'));
+    // 开局卡池：所有品质都有机会，史诗/传说/神话不再受等级限制。
+    if (unrestricted) return [3, 3, 2, 2, 1.5][qi] ?? 1;
     switch (qi) {
         case 0:
             return Math.max(1, 10 - level * 0.3);
@@ -1229,13 +1233,13 @@ function upgradeWeight(up, level) {
 }
 
 /** 加权不放回抽取 n 张：权重随玩家等级变化，高品质逐渐变得常见。 */
-function pickWeightedN(arr, n, level) {
+function pickWeightedN(arr, n, level, unrestricted = false) {
     const out = [];
     const copy = arr.slice();
     while (out.length < n && copy.length) {
         let total = 0;
         const weights = copy.map((up) => {
-            const w = Math.max(0.01, upgradeWeight(up, level));
+            const w = Math.max(0.01, upgradeWeight(up, level, unrestricted));
             total += w;
             return w;
         });

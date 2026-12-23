@@ -576,7 +576,8 @@ export class Enemy {
         if (this.boss) {
             this.abilityTimer -= dt;
             if (this.abilityTimer <= 0) {
-                this.abilityTimer = this.ability === 'summon' ? 6 : 4.5;
+                this.abilityTimer =
+                    this.ability === 'summon' ? 6 : this.ability === 'barrage' ? 3.5 : 4.5;
                 game.onBossAbility?.(this);
             }
         }

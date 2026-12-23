@@ -567,6 +567,39 @@ export const BOSSES = {
         // path uses the source boss's spawnAt + offset).
         spawnAt: 660,
         iceQueen: true // visual flag, read by entities renderer for frost halo
+    },
+    // --- 个人版：高难弹幕 Boss，考验走位而非纯数值碾压 --------------------
+    BLOOD_TYRANT: {
+        id: 'blood_tyrant',
+        name: '鲜血暴君',
+        hp: 9000,
+        speed: 95,
+        damage: 70,
+        exp: 1500,
+        color: '#7a0f2b',
+        size: 60,
+        boss: true,
+        ability: 'barrage',
+        barrageCount: 14,
+        barrageSpeed: 170,
+        barrageDamage: 30,
+        spawnAt: 540 // 9:00，在死灵法师与虚空领主之间施加走位压力
+    },
+    DOOM_BRINGER: {
+        id: 'doom_bringer',
+        name: '末日审判者',
+        hp: 20000,
+        speed: 80,
+        damage: 100,
+        exp: 4000,
+        color: '#3d0a4f',
+        size: 80,
+        boss: true,
+        ability: 'barrage',
+        barrageCount: 20,
+        barrageSpeed: 200,
+        barrageDamage: 45,
+        spawnAt: 840 // 14:00，终局前的硬核门槛
     }
 };
 
