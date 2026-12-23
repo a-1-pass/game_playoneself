@@ -602,7 +602,7 @@ export class UI {
             const liveCount = pool.filter((p) => isUpgradeLive(player, p)).length;
             const livePool = pool.slice(0, liveCount);
             const maxedPool = pool.slice(liveCount);
-            const picks = pickN(livePool, 3);
+            const picks = pickWeightedN(livePool, 3, player.level || 1);
             while (picks.length < 3 && maxedPool.length) {
                 const i = Math.floor(Math.random() * maxedPool.length);
                 picks.push(maxedPool.splice(i, 1)[0]);
@@ -612,6 +612,8 @@ export class UI {
                     const existing = player.weapons.find((w) => w.id === def.id);
                     return (
                         qualityIndex(def.quality) >= 2 &&
+                        // 保底同样受等级门槛限制，不会提前跳出传说。
+                        qualityUnlocked(player.level || 1, def.quality) &&
                         (!existing || existing.level < CONFIG.WEAPON_MAX_LEVEL)
                     );
                 });
@@ -1166,7 +1168,11 @@ function buildUpgradePool(player) {
             } else {
                 maxed.push({ type: 'weapon', data: weapon });
             }
-        } else if (player.weapons.length < CONFIG.MAX_WEAPONS) {
+        } else if (
+            player.weapons.length < CONFIG.MAX_WEAPONS &&
+            qualityUnlocked(player.level || 1, weapon.quality)
+        ) {
+            // 个人版：未解锁品质的新武器不进池，避免 1 级就出传说。
             live.push({ type: 'weapon', data: weapon });
         }
     }
@@ -1194,11 +1200,51 @@ function isUpgradeLive(player, up) {
     return !existing || existing.count < CONFIG.PASSIVE_MAX_STACK;
 }
 
-function pickN(arr, n) {
+/** 个人版：品质是否已对当前等级开放（白/蓝/紫/橙/金红 → 1/1/3/6/10 级）。 */
+function qualityUnlocked(level, quality) {
+    const qi = qualityIndex(quality || 'common');
+    return level >= (BALANCE.QUALITY_UNLOCK_LEVEL[qi] ?? 0);
+}
+
+/**
+ * 个人版：稀有度权重随等级递增。
+ * 前期白/蓝为主；3 级起史诗权重上升，6 级起传说，10 级起神话。
+ */
+function upgradeWeight(up, level) {
+    const qi = qualityIndex(up.data.quality || (up.type === 'passive' ? 'rare' : 'common'));
+    switch (qi) {
+        case 0:
+            return Math.max(1, 10 - level * 0.3);
+        case 1:
+            return 6 + level * 0.2;
+        case 2:
+            return level >= 3 ? 2 + (level - 3) * 0.5 : 0;
+        case 3:
+            return level >= 6 ? 0.5 + (level - 6) * 0.4 : 0;
+        case 4:
+            return level >= 10 ? 0.2 + (level - 10) * 0.3 : 0;
+        default:
+            return 1;
+    }
+}
+
+/** 加权不放回抽取 n 张：权重随玩家等级变化，高品质逐渐变得常见。 */
+function pickWeightedN(arr, n, level) {
     const out = [];
     const copy = arr.slice();
     while (out.length < n && copy.length) {
-        const i = Math.floor(Math.random() * copy.length);
+        let total = 0;
+        const weights = copy.map((up) => {
+            const w = Math.max(0.01, upgradeWeight(up, level));
+            total += w;
+            return w;
+        });
+        let r = Math.random() * total;
+        let i = 0;
+        for (; i < copy.length - 1; i++) {
+            r -= weights[i];
+            if (r <= 0) break;
+        }
         out.push(copy.splice(i, 1)[0]);
     }
     return out;

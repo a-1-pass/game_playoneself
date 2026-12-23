@@ -88,6 +88,9 @@ export const BALANCE = Object.freeze({
     CHEAT_ATTACK_SPEED_MULT: 0.1,
     CHEAT_MOVE_SPEED_MULT: 2,
     UPGRADE_PITY_THRESHOLD: 2,
+    // 稀有度随等级递增：各品质（白/蓝/紫/橙/金红）的解锁等级。
+    // 新武器卡受等级门槛限制；已持有武器的升级卡不受限。
+    QUALITY_UNLOCK_LEVEL: Object.freeze([0, 0, 3, 6, 10]),
     AFFIX_ROLL_LEVELS: Object.freeze([3, 5]),
     AFFIX_PROMOTE_COUNT: 3,
     RATING_THRESHOLDS: Object.freeze([500, 2500, 10000, 40000])
