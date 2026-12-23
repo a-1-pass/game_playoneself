@@ -383,7 +383,7 @@ const STRINGS = {
         helpKeyConfirm: '确认 / 攻击',
         howToTitle: '玩法说明',
         howToBody1: '武器会自动攻击。WASD 或方向键移动即可。',
-        howToBody2: '拾取绿色经验球升级，每升一级可以选一个强化。',
+        howToBody2: '拾取青色菱形经验水晶升级，每升一级可以选一个强化。',
         howToBody3: '活得够久就会出现 BOSS——每隔几分钟一只。',
         howToBody4: '随时按 P/Esc 暂停、M 静音、H 显示此说明。',
         gotIt: '知道了',

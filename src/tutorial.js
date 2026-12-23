@@ -41,7 +41,7 @@ export const TUTORIAL_STEPS = [
     {
         id: 'pickupExp',
         title: '第 3 / 5 步 — 拾取经验',
-        body: '敌人被击败后会掉落绿色经验球，走过去拾取即可获得经验。',
+        body: '敌人被击败后会掉落青色菱形经验水晶，走过去拾取即可获得经验。',
         thresholdOrbs: 1
     },
     {

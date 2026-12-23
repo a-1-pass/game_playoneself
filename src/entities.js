@@ -796,11 +796,33 @@ export class Enemy {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
+        if (!this.boss) {
+            ctx.strokeStyle = '#17232e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
 
         ctx.fillStyle = 'rgba(255,255,255,0.25)';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size * 0.5, 0, Math.PI * 2);
         ctx.fill();
+
+        if (!this.boss) {
+            ctx.fillStyle = '#1c2733';
+            for (const side of [-1, 1]) {
+                ctx.beginPath();
+                ctx.ellipse(
+                    this.x + side * this.size * 0.3,
+                    this.y,
+                    this.size * 0.12,
+                    this.size * 0.2,
+                    0,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
+        }
 
         // Shield ring
         if (this.shielded && this.shieldHp > 0) {
@@ -1311,19 +1333,53 @@ export class ExpOrb {
 
     render(ctx) {
         const a = this.life < 2 ? Math.max(0, this.life / 2) : 1;
+        const s = this.size;
         ctx.save();
         ctx.globalAlpha = a;
-        const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 2.2);
-        g.addColorStop(0, 'rgba(100,180,255,0.55)');
-        g.addColorStop(1, 'rgba(100,180,255,0)');
-        ctx.fillStyle = g;
+
+        // 经验使用菱形水晶，不再和圆形小兵共用轮廓。
+        const glow = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, s * 2.5);
+        glow.addColorStop(0, 'rgba(80,225,255,0.65)');
+        glow.addColorStop(1, 'rgba(80,225,255,0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y, s * 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#7ab8ff';
+
+        const crystal = ctx.createLinearGradient(this.x - s, this.y - s, this.x + s, this.y + s);
+        crystal.addColorStop(0, '#d9fbff');
+        crystal.addColorStop(0.45, '#55d9ff');
+        crystal.addColorStop(1, '#1687c8');
+        ctx.fillStyle = crystal;
+        ctx.strokeStyle = '#12364f';
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.moveTo(this.x, this.y - s * 1.35);
+        ctx.lineTo(this.x + s * 0.9, this.y);
+        ctx.lineTo(this.x, this.y + s * 1.35);
+        ctx.lineTo(this.x - s * 0.9, this.y);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+
+        // 白色内芯和右上角星芒，在低分辨率手机屏上也保持醒目。
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y - s * 0.55);
+        ctx.lineTo(this.x + s * 0.3, this.y);
+        ctx.lineTo(this.x, this.y + s * 0.55);
+        ctx.lineTo(this.x - s * 0.3, this.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#e8ffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(this.x + s * 0.75, this.y - s * 1.25);
+        ctx.lineTo(this.x + s * 1.25, this.y - s * 1.25);
+        ctx.moveTo(this.x + s, this.y - s * 1.5);
+        ctx.lineTo(this.x + s, this.y - s);
+        ctx.stroke();
         ctx.restore();
     }
 }
