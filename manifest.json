@@ -1,15 +1,15 @@
 {
-    "name": "Survivor — Open Source Roguelite",
-    "short_name": "Survivor",
-    "description": "A zero-dependency HTML5 Canvas roguelite inspired by Vampire Survivors. Plays in any modern browser.",
+    "name": "幸存者 · 手机割草肉鸽",
+    "short_name": "幸存者",
+    "description": "纯中文手机端割草肉鸽小游戏：触屏摇杆、自动攻击、技能三选一、永久强化，打开浏览器即玩。",
     "start_url": "./index.html",
     "scope": "./",
     "display": "fullscreen",
-    "orientation": "landscape",
+    "orientation": "portrait",
     "theme_color": "#1b1330",
     "background_color": "#0a0a12",
     "categories": ["games", "entertainment"],
-    "lang": "en",
+    "lang": "zh-CN",
     "icons": [
         {
             "src": "./docs/hero.svg",

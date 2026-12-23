@@ -1,63 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#FF7B54" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta
             name="description"
-            content="Open-source HTML5 Canvas roguelite inspired by Vampire Survivors. Zero dependencies, plays in any modern browser."
+            content="纯中文手机端割草肉鸽小游戏：触屏摇杆、自动攻击、技能三选一、永久强化，打开浏览器即玩。"
         />
-        <title>Survivor — Open Source Roguelite</title>
+        <title>幸存者 · 手机割草肉鸽</title>
 
         <!-- Canonical + favicon (SVG keeps the bundle dependency-free) -->
-        <link rel="canonical" href="https://ricardo-foundry.github.io/canvas-vampire-survivors/" />
+        <link rel="canonical" href="https://a-1-pass.github.io/game_playoneself/" />
         <link rel="icon" type="image/svg+xml" href="./docs/hero.svg" />
         <link rel="manifest" href="./manifest.json" />
 
         <!-- Open Graph / social share -->
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Survivor — Open Source Roguelite" />
+        <meta property="og:title" content="幸存者 · 手机割草肉鸽" />
         <meta
             property="og:description"
-            content="A zero-dependency HTML5 Canvas roguelite. Clone, play, hack."
+            content="纯中文、零依赖的 HTML5 割草肉鸽，手机触屏即开即玩。"
         />
         <meta property="og:image" content="./docs/og-card.svg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta
-            property="og:url"
-            content="https://ricardo-foundry.github.io/canvas-vampire-survivors/"
-        />
+        <meta property="og:url" content="https://a-1-pass.github.io/game_playoneself/" />
 
         <!-- Twitter card -->
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Survivor — Open Source Roguelite" />
+        <meta name="twitter:title" content="幸存者 · 手机割草肉鸽" />
         <meta
             name="twitter:description"
-            content="A zero-dependency HTML5 Canvas roguelite. Clone, play, hack."
+            content="纯中文、零依赖的 HTML5 割草肉鸽，手机触屏即开即玩。"
         />
         <meta name="twitter:image" content="./docs/og-card.svg" />
 
         <link rel="stylesheet" href="./styles.css" />
     </head>
     <body>
-        <div id="gameContainer" aria-label="Survivor game">
+        <div id="gameContainer" aria-label="幸存者游戏">
             <canvas
                 id="gameCanvas"
                 width="1200"
                 height="800"
                 tabindex="0"
-                aria-label="Game canvas"
+                aria-label="游戏画面"
             ></canvas>
 
             <div id="ui" role="presentation">
                 <div id="topLeft" class="hud">
-                    <div><span data-i18n="level">LEVEL</span>: <span id="level">1</span></div>
-                    <div class="bar-label" data-i18n="xp">XP</div>
+                    <div><span data-i18n="level">等级</span>: <span id="level">1</span></div>
+                    <div class="bar-label" data-i18n="xp">经验</div>
                     <div class="exp-bar">
                         <div class="exp-fill" id="expBar" style="width: 0%"></div>
                     </div>
@@ -65,20 +66,20 @@
                     <div id="highScore" class="hud-sub"></div>
                 </div>
 
-                <div class="run-clock" aria-label="Elapsed time">
+                <div class="run-clock" aria-label="存活时间">
                     <span id="time">00:00</span>
                 </div>
 
                 <div id="topRight" class="hud">
                     <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
-                    <div><span data-i18n="kills">KILLS</span>: <span id="kills">0</span></div>
+                    <div><span data-i18n="kills">击杀</span>: <span id="kills">0</span></div>
                     <div id="fpsCounter" class="hud-sub" style="display: none">0 fps</div>
-                    <button id="btnPause" class="icon-btn" aria-label="Pause">⏸</button>
+                    <button id="btnPause" class="icon-btn" aria-label="暂停">⏸</button>
                 </div>
 
                 <div id="bottomLeft" class="hud">
                     <div>
-                        <span data-i18n="hp">HP</span>: <span id="hp">100</span>/<span id="maxHp"
+                        <span data-i18n="hp">生命</span>: <span id="hp">100</span>/<span id="maxHp"
                             >100</span
                         >
                     </div>
@@ -88,19 +89,19 @@
                     <div class="shield-bar" id="shieldBar" style="display: none">
                         <div class="shield-fill" id="shieldFill" style="width: 100%"></div>
                     </div>
-                    <div class="chip-row" id="passiveIcons" role="list" aria-label="Passives"></div>
+                    <div class="chip-row" id="passiveIcons" role="list" aria-label="被动技能"></div>
                 </div>
 
                 <div
                     class="chip-row weapon-icons"
                     id="weaponIcons"
                     role="list"
-                    aria-label="Weapons"
+                    aria-label="武器"
                 ></div>
 
                 <div id="bossBanner" class="boss-banner" aria-live="polite"></div>
                 <div id="bossHud" class="boss-hud" style="display: none">
-                    <div class="boss-hp-label">BOSS</div>
+                    <div class="boss-hp-label">首领</div>
                     <div class="boss-hp-track"><div class="boss-hp-fill"></div></div>
                 </div>
 
@@ -138,7 +139,7 @@
             <button
                 id="specialSkillBtn"
                 class="special-skill-btn"
-                aria-label="Special skill"
+                aria-label="必杀技"
                 aria-hidden="true"
             >
                 ✦
@@ -154,9 +155,9 @@
                 aria-live="polite"
                 style="display: none"
             >
-                <span>Install Survivor as an app for full-screen play.</span>
-                <button id="pwaInstallBtn" class="btn primary">Install</button>
-                <button id="pwaInstallDismiss" class="btn">Not now</button>
+                <span>把《幸存者》安装为应用，全屏畅玩。</span>
+                <button id="pwaInstallBtn" class="btn primary">安装</button>
+                <button id="pwaInstallDismiss" class="btn">暂不</button>
             </div>
 
             <!-- Menus -->
@@ -168,34 +169,34 @@
                 aria-labelledby="startTitle"
             >
                 <div class="overlay-card">
-                    <h1 id="startTitle" data-i18n="title">SURVIVOR</h1>
+                    <h1 id="startTitle" data-i18n="title">幸存者</h1>
                     <div class="subtitle" data-i18n="subtitle">
-                        Vampire Survivors style roguelite
+                        吸血鬼幸存者风格肉鸽 · 手机触屏版
                     </div>
                     <div class="instructions">
-                        <div><strong data-i18n="howToPlay">How to play</strong></div>
-                        <div>• <span data-i18n="move">WASD / arrow keys to move</span></div>
+                        <div><strong data-i18n="howToPlay">玩法</strong></div>
                         <div>
-                            • <span data-i18n="autoAttack">Weapons auto-attack nearby foes</span>
+                            • <span data-i18n="move">左下角摇杆移动（电脑 WASD / 方向键）</span>
                         </div>
-                        <div>• Esc / P to pause</div>
-                        <div>• <span data-i18n="survive">Survive as long as you can!</span></div>
+                        <div>• <span data-i18n="autoAttack">武器自动攻击附近敌人</span></div>
+                        <div>• 右上角 ⏸ 暂停（电脑 Esc / P）</div>
+                        <div>• <span data-i18n="survive">尽可能存活更久！</span></div>
                     </div>
                     <div class="menu-wallet">🪙 <span id="menuWallet">0</span></div>
                     <div class="btn-row menu-actions">
                         <button id="btnMeta" class="btn primary" data-i18n="metaTitle">
-                            Permanent Upgrades
+                            永久强化
                         </button>
                         <button id="btnDailyRewards" class="btn secondary" data-i18n="dailySystem">
-                            Daily Rewards
+                            每日奖励
                         </button>
                         <button id="btnAffixes" class="btn secondary" data-i18n="affixCollection">
-                            Affix Collection
+                            词条图鉴
                         </button>
                     </div>
                     <div class="btn-row">
                         <button id="btnStart" class="btn primary" data-i18n="start">
-                            Start Run
+                            开始游戏
                         </button>
                         <button
                             id="btnStage"
@@ -203,40 +204,40 @@
                             data-i18n="stage"
                             aria-describedby="btnStageChip"
                         >
-                            Stage <span id="btnStageChip" class="stage-chip">🌲 Whisperwood</span>
+                            关卡 <span id="btnStageChip" class="stage-chip">🌲 低语森林</span>
                         </button>
                         <button id="btnDaily" class="btn ghost" data-i18n="dailyChallenge">
-                            Daily Challenge
+                            今日挑战
                         </button>
                         <button id="btnViewStreak" class="btn ghost" data-i18n="viewStreak">
-                            View Streak
+                            查看连胜
                         </button>
                         <button id="btnSpeedrun" class="btn ghost" data-i18n="speedrun">
-                            Speedrun
+                            速通
                         </button>
                         <button id="btnLeaderboard" class="btn ghost" data-i18n="leaderboard">
-                            Leaderboard
+                            排行榜
                         </button>
                         <button id="btnSettings" class="btn ghost" data-i18n="settings">
-                            Settings
+                            设置
                         </button>
                         <button id="btnAchievements" class="btn ghost" data-i18n="viewAchievements">
-                            View Achievements
+                            查看成就
                         </button>
                         <button id="btnHowTo" class="btn ghost" data-i18n="howToPlayBtn">
-                            How to Play
+                            玩法说明
                         </button>
                         <button id="btnTutorial" class="btn ghost" data-i18n="tryTutorial">
-                            Try Tutorial
+                            开始教学
                         </button>
                         <button id="btnReplay" class="btn ghost" data-i18n="replayLastRun">
-                            Replay Last Run
+                            重播上一局
                         </button>
                     </div>
                     <div class="hotkey-hint" aria-hidden="true">
-                        <span data-i18n="hotkeyHint"
-                            >Tip: <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>M</kbd> mute ·
-                            <kbd>H</kbd> help</span
+                        <span
+                            >手机：左下摇杆移动 · 右上 ⏸ 暂停<br />电脑：<kbd>P</kbd>/<kbd>Esc</kbd>
+                            暂停 · <kbd>M</kbd> 静音 · <kbd>H</kbd> 帮助</span
                         >
                     </div>
                 </div>
@@ -258,10 +259,10 @@
                 aria-labelledby="levelUpTitle"
             >
                 <div class="overlay-card levelup">
-                    <h2 id="levelUpTitle" data-i18n="chooseUpgrade">Choose an upgrade</h2>
+                    <h2 id="levelUpTitle" data-i18n="chooseUpgrade">选择一个升级</h2>
                     <div id="upgradeOptions" role="menu"></div>
                     <button id="btnRerollUpgrades" class="btn reroll-btn" data-i18n="freeReroll">
-                        Free reroll
+                        免费刷新
                     </button>
                 </div>
             </div>
@@ -275,14 +276,12 @@
                 aria-labelledby="pauseTitle"
             >
                 <div class="overlay-card">
-                    <h2 id="pauseTitle" data-i18n="paused">PAUSED</h2>
+                    <h2 id="pauseTitle" data-i18n="paused">已暂停</h2>
                     <div class="btn-row vertical">
                         <button id="btnResume" class="btn primary" data-i18n="resume">
-                            Resume
+                            继续游戏
                         </button>
-                        <button id="btnQuit" class="btn ghost" data-i18n="quit">
-                            Quit to Menu
-                        </button>
+                        <button id="btnQuit" class="btn ghost" data-i18n="quit">退出到菜单</button>
                     </div>
                 </div>
             </div>
@@ -296,29 +295,31 @@
                 aria-labelledby="gameOverTitle"
             >
                 <div class="overlay-card gameover">
-                    <h1 id="gameOverTitle" data-i18n="gameover">YOU DIED</h1>
+                    <h1 id="gameOverTitle" data-i18n="gameover">你死了</h1>
                     <div class="stats">
                         <div>
-                            <span data-i18n="finalTime">Survived</span>:
+                            <span data-i18n="finalTime">存活时间</span>:
                             <span id="finalTime">00:00</span>
                         </div>
                         <div>
-                            <span data-i18n="finalKills">Kills</span>:
+                            <span data-i18n="finalKills">击杀</span>:
                             <span id="finalKills">0</span>
                         </div>
                         <div>
-                            <span data-i18n="finalLevel">Level</span>:
+                            <span data-i18n="finalLevel">等级</span>:
                             <span id="finalLevel">1</span>
                         </div>
                     </div>
                     <details class="hs-details">
-                        <summary data-i18n="highScores">High Scores</summary>
+                        <summary data-i18n="highScores">高分榜</summary>
                         <div id="highScoreList" class="hs-list"></div>
                     </details>
                     <div class="btn-row">
-                        <button id="btnRetry" class="btn primary" data-i18n="retry">Retry</button>
+                        <button id="btnRetry" class="btn primary" data-i18n="retry">
+                            再来一局
+                        </button>
                         <button id="btnMenu" class="btn ghost" data-i18n="mainMenu">
-                            Main Menu
+                            返回菜单
                         </button>
                     </div>
                 </div>
