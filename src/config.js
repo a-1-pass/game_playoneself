@@ -25,7 +25,7 @@ export const BALANCE = Object.freeze({
     ENEMY_DMG_STEP: 1.5,
     PLAYER_DAMAGE_STEP: 2.15,
     PLAYER_HP_STEP: 1.55,
-    EXP_GROWTH: 1.13,
+    EXP_GROWTH: 1.2,
     META_MAX_LEVEL: 50,
     META_BASE_COST: 100,
     META_COST_GROWTH: 1.18,
