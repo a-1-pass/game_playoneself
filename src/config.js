@@ -29,14 +29,18 @@ export const BALANCE = Object.freeze({
     EXP_GROWTH: 1.35,
     // 经验球价值每分钟 ×1.3，配合指数需求曲线，后期升级慢但仍可持续。
     EXP_ORB_MINUTE_GROWTH: 1.3,
-    META_MAX_LEVEL: 50,
-    META_BASE_COST: 100,
-    META_COST_GROWTH: 1.18,
-    META_ATTACK_PER_LEVEL: 0.12,
-    META_HP_PER_LEVEL: 0.1,
-    META_SPEED_PER_LEVEL: 0.025,
-    META_EXP_PER_LEVEL: 0.08,
-    META_COIN_PER_LEVEL: 0.08,
+    // 铁匠铺挖矿：每次消耗金币，概率与矿石能力待定
+    MINE_COST: 100,
+    MINE_ANIM_MS: 820,
+    // 矿石属性波动：每挖到一块矿石时按此区间随机纯度（乘算基础属性）
+    ORE_ROLL_MIN: 0.8,
+    ORE_ROLL_MAX: 1.2,
+    // 铁匠铺打造：熔炼时的二次小幅波动、同色共鸣、动画时长
+    FORGE_VARIANCE_MIN: 0.95,
+    FORGE_VARIANCE_MAX: 1.05,
+    FORGE_SAME_COLOR_BONUS: 1.1,
+    FORGE_SMELT_ANIM_MS: 900,
+    FORGE_ASSEMBLE_ANIM_MS: 780,
     COIN_BASE_DROP: 1,
     COIN_BOSS_BONUS: 100,
     ELITE_CHANCE: 0.1,
@@ -96,7 +100,9 @@ export const BALANCE = Object.freeze({
     QUALITY_UNLOCK_LEVEL: Object.freeze([0, 0, 3, 6, 10]),
     AFFIX_ROLL_LEVELS: Object.freeze([3, 5]),
     AFFIX_PROMOTE_COUNT: 3,
-    RATING_THRESHOLDS: Object.freeze([500, 2500, 10000, 40000])
+    RATING_THRESHOLDS: Object.freeze([500, 2500, 10000, 40000]),
+    // 小镇主菜单建筑点击反馈时长（毫秒）
+    TOWN_PICK_DELAY_MS: 220
 });
 
 /** Compact large values without losing their sign or finite-number safety. */

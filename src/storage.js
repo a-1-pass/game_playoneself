@@ -68,11 +68,13 @@ const DEFAULT_SAVE = {
         // when the API is missing so the toggle isn't dead-end on desktop.
         vibration: true
     },
-    // Personal edition: permanent progression, daily rewards and cheat switches.
+    // Personal edition: coin wallet, daily rewards, mined ores and cheat switches.
     // Nested objects are merged forwards-compatibly by loadSave().
     meta: {
         wallet: 0,
-        upgrades: { attack: 0, health: 0, speed: 0, experience: 0, fortune: 0 },
+        ores: {},
+        oreRolls: {},
+        forge: { parts: [], equipment: [], equipped: {} },
         discoveredAffixes: {},
         checkin: { lastDate: '', day: 0 },
         quests: { date: '', items: [] }

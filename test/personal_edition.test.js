@@ -9,7 +9,7 @@ import {
     qualityIndex,
     rollAffix
 } from '../src/affix.js';
-import { createDailyQuests, localDateKey, metaUpgradeCost } from '../src/meta.js';
+import { createDailyQuests, localDateKey } from '../src/meta.js';
 import { runRating } from '../src/combat.js';
 
 test('personal: formatNumber compacts K/M/B/T and handles signs and invalid values', () => {
@@ -27,8 +27,15 @@ test('personal: formatNumber compacts K/M/B/T and handles signs and invalid valu
 test('personal: affix catalogue has 42 unique entries across all three categories', () => {
     assert.equal(AFFIXES.length, 42);
     assert.equal(new Set(AFFIXES.map((a) => a.id)).size, 42);
-    assert.deepEqual(new Set(AFFIXES.map((a) => a.category)), new Set(['attack', 'defense', 'utility']));
-    for (const [category, count] of [['attack', 16], ['defense', 13], ['utility', 13]]) {
+    assert.deepEqual(
+        new Set(AFFIXES.map((a) => a.category)),
+        new Set(['attack', 'defense', 'utility'])
+    );
+    for (const [category, count] of [
+        ['attack', 16],
+        ['defense', 13],
+        ['utility', 13]
+    ]) {
         assert.equal(AFFIXES.filter((a) => a.category === category).length, count);
     }
     for (const affix of AFFIXES) {
@@ -45,7 +52,15 @@ test('personal: quality rolls increase values and percentages aggregate as fract
     assert.ok(legendary.value > common.value);
     assert.equal(qualityIndex('mythic'), QUALITY_ORDER.length - 1);
     const stats = aggregateAffixes({
-        weapons: [{ affixes: [{ id: 'damage', value: 10 }, { id: 'damage', value: 5 }, { id: 'pierce', value: 2 }] }]
+        weapons: [
+            {
+                affixes: [
+                    { id: 'damage', value: 10 },
+                    { id: 'damage', value: 5 },
+                    { id: 'pierce', value: 2 }
+                ]
+            }
+        ]
     });
     assert.ok(Math.abs(stats.damagePct - 0.15) < 1e-12);
     assert.equal(stats.pierce, 2);
@@ -81,15 +96,15 @@ test('personal: identical affixes stack instead of consuming another slot', () =
     assert.ok(weapon.affixes[0].value > 5);
 });
 
-test('personal: permanent-upgrade prices grow exponentially and daily quests reset by date', () => {
-    assert.equal(metaUpgradeCost(0), BALANCE.META_BASE_COST);
-    assert.equal(metaUpgradeCost(1), Math.floor(BALANCE.META_BASE_COST * BALANCE.META_COST_GROWTH));
-    assert.ok(metaUpgradeCost(BALANCE.META_MAX_LEVEL - 1) > metaUpgradeCost(0));
+test('personal: daily quests reset by date', () => {
     const date = localDateKey(new Date(2026, 11, 23));
     const quests = createDailyQuests(date);
     assert.equal(date, '2026-12-23');
     assert.equal(quests.length, 3);
-    assert.deepEqual(quests.map((q) => q.id), ['kills', 'survive', 'coins']);
+    assert.deepEqual(
+        quests.map((q) => q.id),
+        ['kills', 'survive', 'coins']
+    );
     assert.ok(quests.every((q) => q.date === date && q.progress === 0 && !q.claimed));
 });
 

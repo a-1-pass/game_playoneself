@@ -603,6 +603,19 @@ export class UI {
         const options = this.els.upgradeOptions;
         const reroll = document.getElementById('btnRerollUpgrades');
         let locked = false;
+        if (this._levelUpDigitKey) {
+            window.removeEventListener('keydown', this._levelUpDigitKey, true);
+        }
+        this._levelUpDigitKey = (e) => {
+            if (this.els.levelUpMenu.style.display === 'none') return;
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx < 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            options.children[idx]?.click();
+        };
+        window.addEventListener('keydown', this._levelUpDigitKey, true);
         const renderPicks = () => {
             locked = false;
             options.innerHTML = '';
@@ -722,6 +735,10 @@ export class UI {
 
     hideLevelUp() {
         this.els.levelUpMenu.style.display = 'none';
+        if (this._levelUpDigitKey) {
+            window.removeEventListener('keydown', this._levelUpDigitKey, true);
+            this._levelUpDigitKey = null;
+        }
     }
 
     showBossBanner() {

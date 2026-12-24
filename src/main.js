@@ -68,6 +68,8 @@ import { CheatSystem } from './cheat.js';
 import { MetaSystem } from './meta.js';
 import { AffixSystem, qualityIndex } from './affix.js';
 import { CombatDirector } from './combat.js';
+import { TownMenu } from './town.js';
+import { MiningSystem } from './mining.js';
 import { getEnemyArt, getStageArt } from './art.js';
 
 registerWeaponClass(Weapon);
@@ -227,6 +229,8 @@ export class Game {
         this.affixes = new AffixSystem(this);
         this.combat = new CombatDirector(this);
         this.cheat = new CheatSystem(this);
+        this.mining = new MiningSystem(this);
+        this.town = new TownMenu(this);
         this.meta.updateWalletBadge();
 
         this._bindInput();
@@ -546,7 +550,7 @@ export class Game {
             this.audio.unlock();
             this.startDaily();
         });
-        q('btnMeta')?.addEventListener('click', () => this.meta.showMeta());
+        q('btnMeta')?.addEventListener('click', () => this.mining.show());
         q('btnDailyRewards')?.addEventListener('click', () => this.meta.showDaily());
         q('btnAffixes')?.addEventListener('click', () => this.affixes.showCollection());
         q('btnLeaderboard')?.addEventListener('click', () => this.openLeaderboard());
@@ -566,6 +570,7 @@ export class Game {
         q('btnMenu')?.addEventListener('click', () => {
             this.ui.hideGameOver();
             this.ui.showStart();
+            this.town?.refresh();
             this.state = GameState.MENU;
             this.speedrunMode = false;
         });
@@ -574,6 +579,7 @@ export class Game {
             this.state = GameState.MENU;
             this.ui.hidePause();
             this.ui.showStart();
+            this.town?.refresh();
             cancelAnimationFrame(this.raf);
             this.audio.stopMusic();
         });
@@ -939,6 +945,7 @@ export class Game {
         this.audio.stopMusic();
         this.ui.hideGameOver();
         this.ui.showStart();
+        this.town?.refresh();
     }
 
     togglePause() {

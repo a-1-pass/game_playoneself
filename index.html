@@ -179,93 +179,187 @@
                 aria-modal="true"
                 aria-labelledby="startTitle"
             >
-                <div class="overlay-card start-card">
-                    <div class="title-hero">
+                <div class="town-stage">
+                    <aside class="town-aside town-aside-left">
+                        <div class="town-guide-card">
+                            <h2 class="town-aside-title" data-i18n="townControlsTitle">电脑操作</h2>
+                            <ul class="town-key-list">
+                                <li>
+                                    <span data-i18n="townControlMove">WASD / 方向键 · 移动</span>
+                                </li>
+                                <li>
+                                    <span data-i18n="townControlPick">1 / 2 / 3 · 选择升级</span>
+                                </li>
+                                <li>
+                                    <span data-i18n="townControlPause">P / Esc · 暂停</span>
+                                </li>
+                                <li>
+                                    <span data-i18n="townControlMute">M · 静音</span>
+                                </li>
+                                <li>
+                                    <span data-i18n="townControlClick">鼠标左键 · 点击建筑</span>
+                                </li>
+                            </ul>
+                            <h2 class="town-aside-title" data-i18n="townGuideTitle">生存指南</h2>
+                            <p class="town-aside-copy" data-i18n="townGuide1">
+                                武器自动攻击，专注走位与拉扯。
+                            </p>
+                            <p class="town-aside-copy" data-i18n="townGuide2">
+                                收集蓝色经验水晶，升级时构筑流派。
+                            </p>
+                        </div>
+                        <div class="town-aside-foot" data-i18n="townEdition">
+                            手机中文珍藏版 · 本地离线可玩
+                        </div>
+                    </aside>
+
+                    <div class="town-frame">
                         <img
-                            src="./assets/ui/title.webp"
-                            alt="月夜森林中，幸存者挥舞长鞭迎战怪物"
+                            class="town-art"
+                            src="./assets/ui/town.webp"
+                            alt="月夜小镇：中央城门、铁匠铺、邮局与图书馆"
                         />
-                        <div class="title-hero-copy">
-                            <span class="title-kicker">东方暗森幻想 · 生存构筑</span>
-                            <h1 id="startTitle" data-i18n="title">幸存者</h1>
-                            <div class="subtitle" data-i18n="subtitle">
-                                全屏触控 · 自动迎敌 · 每局都有新流派
+
+                        <div class="town-topbar">
+                            <div class="town-title-copy">
+                                <span class="title-kicker" data-i18n="townKicker"
+                                    >月夜小镇 · 幸存者营地</span
+                                >
+                                <h1 id="startTitle" data-i18n="title">幸存者</h1>
+                                <div class="subtitle" data-i18n="townSubtitle">
+                                    点击建筑，开启你的冒险
+                                </div>
+                            </div>
+                            <div class="menu-wallet town-wallet">
+                                <img src="./assets/icons/ui-coin.png" alt="金币" />
+                                <span id="menuWallet">0</span>
                             </div>
                         </div>
-                    </div>
-                    <div class="instructions">
-                        <div><strong data-i18n="howToPlay">生存指南</strong></div>
-                        <div>触屏任意位置拖动移动，武器会持续自动攻击。</div>
-                        <div>收集蓝色经验水晶，在升级卡中搭配武器与被动。</div>
-                        <div>留意怪物的彩色虚线环，后期会出现突击、散射与法阵。</div>
-                    </div>
-                    <div class="menu-status-row">
-                        <div class="menu-wallet">
-                            <img src="./assets/icons/ui-coin.png" alt="金币" />
-                            <span id="menuWallet">0</span>
-                        </div>
-                        <span class="menu-edition">手机中文珍藏版</span>
-                        <span class="menu-build">本地离线可玩</span>
-                    </div>
-                    <div class="btn-row menu-actions">
-                        <button id="btnMeta" class="btn secondary" data-i18n="metaTitle">
-                            永久强化
-                        </button>
-                        <button id="btnDailyRewards" class="btn secondary" data-i18n="dailySystem">
-                            每日奖励
-                        </button>
-                        <button id="btnAffixes" class="btn secondary" data-i18n="affixCollection">
-                            词条图鉴
-                        </button>
-                    </div>
-                    <div class="btn-row main-menu-actions">
-                        <button id="btnStart" class="btn primary" data-i18n="start">
-                            开始游戏
-                        </button>
+
                         <button
-                            id="btnStage"
-                            class="btn ghost"
-                            data-i18n="stage"
-                            aria-describedby="btnStageChip"
+                            id="btnMeta"
+                            class="town-building town-smithy"
+                            type="button"
+                            data-building="meta"
+                            aria-label="永久强化：铁匠铺"
                         >
-                            关卡
-                            <span id="btnStageChip" class="stage-chip"
-                                ><img src="./assets/maps/forest.webp" alt="" />低语森林</span
-                            >
+                            <span class="town-sign-wrap">
+                                <img
+                                    class="town-sign"
+                                    src="./assets/ui/sign-smithy.webp"
+                                    alt="铁匠铺"
+                                />
+                                <span class="town-badge" id="townBadgeMeta" hidden></span>
+                            </span>
                         </button>
-                        <button id="btnDaily" class="btn ghost" data-i18n="dailyChallenge">
-                            今日挑战
+
+                        <button
+                            id="btnDailyRewards"
+                            class="town-building town-post"
+                            type="button"
+                            data-building="daily"
+                            aria-label="旅店：每日奖励"
+                        >
+                            <span class="town-sign-wrap">
+                                <img class="town-sign" src="./assets/ui/sign-inn.webp" alt="旅店" />
+                                <span class="town-badge" id="townBadgeDaily" hidden></span>
+                            </span>
                         </button>
-                        <button id="btnViewStreak" class="btn ghost" data-i18n="viewStreak">
-                            查看连胜
+
+                        <button
+                            id="btnStart"
+                            class="town-building town-gate"
+                            type="button"
+                            data-building="start"
+                            aria-label="城门：开始游戏"
+                        >
+                            <span class="town-sign-wrap">
+                                <img
+                                    class="town-sign town-sign-primary"
+                                    src="./assets/ui/sign-gate.webp"
+                                    alt="城门"
+                                />
+                            </span>
                         </button>
-                        <button id="btnSpeedrun" class="btn ghost" data-i18n="speedrun">
-                            速通
-                        </button>
-                        <button id="btnLeaderboard" class="btn ghost" data-i18n="leaderboard">
-                            排行榜
-                        </button>
-                        <button id="btnSettings" class="btn ghost" data-i18n="settings">
-                            设置
-                        </button>
-                        <button id="btnAchievements" class="btn ghost" data-i18n="viewAchievements">
-                            查看成就
-                        </button>
-                        <button id="btnHowTo" class="btn ghost" data-i18n="howToPlayBtn">
-                            玩法说明
-                        </button>
-                        <button id="btnTutorial" class="btn ghost" data-i18n="tryTutorial">
-                            开始教学
-                        </button>
-                        <button id="btnReplay" class="btn ghost" data-i18n="replayLastRun">
-                            重播上一局
+
+                        <button
+                            id="btnAffixes"
+                            class="town-building town-library"
+                            type="button"
+                            data-building="affixes"
+                            aria-label="图书馆：词条图鉴"
+                        >
+                            <span class="town-sign-wrap">
+                                <img
+                                    class="town-sign"
+                                    src="./assets/ui/sign-library.webp"
+                                    alt="图书馆"
+                                />
+                                <span class="town-badge" id="townBadgeAffixes" hidden></span>
+                            </span>
                         </button>
                     </div>
-                    <div class="hotkey-hint" aria-hidden="true">
-                        <span
-                            >手机：全屏拖动移动 · 右上暂停<br />电脑：WASD 移动 · P / Esc 暂停 · M
-                            静音</span
-                        >
+
+                    <aside class="town-aside town-aside-right" aria-hidden="true"></aside>
+
+                    <!-- 其余入口暂时收起，保留 DOM 与事件绑定以便后续放出 -->
+                    <div class="start-legacy-actions" hidden>
+                        <div class="instructions">
+                            <div><strong data-i18n="howToPlay">生存指南</strong></div>
+                            <div>触屏任意位置拖动移动，武器会持续自动攻击。</div>
+                            <div>收集蓝色经验水晶，在升级卡中搭配武器与被动。</div>
+                            <div>留意怪物的彩色虚线环，后期会出现突击、散射与法阵。</div>
+                        </div>
+                        <div class="btn-row main-menu-actions">
+                            <button
+                                id="btnStage"
+                                class="btn ghost"
+                                data-i18n="stage"
+                                aria-describedby="btnStageChip"
+                            >
+                                关卡
+                                <span id="btnStageChip" class="stage-chip"
+                                    ><img src="./assets/maps/forest.webp" alt="" />低语森林</span
+                                >
+                            </button>
+                            <button id="btnDaily" class="btn ghost" data-i18n="dailyChallenge">
+                                今日挑战
+                            </button>
+                            <button id="btnViewStreak" class="btn ghost" data-i18n="viewStreak">
+                                查看连胜
+                            </button>
+                            <button id="btnSpeedrun" class="btn ghost" data-i18n="speedrun">
+                                速通
+                            </button>
+                            <button id="btnLeaderboard" class="btn ghost" data-i18n="leaderboard">
+                                排行榜
+                            </button>
+                            <button id="btnSettings" class="btn ghost" data-i18n="settings">
+                                设置
+                            </button>
+                            <button
+                                id="btnAchievements"
+                                class="btn ghost"
+                                data-i18n="viewAchievements"
+                            >
+                                查看成就
+                            </button>
+                            <button id="btnHowTo" class="btn ghost" data-i18n="howToPlayBtn">
+                                玩法说明
+                            </button>
+                            <button id="btnTutorial" class="btn ghost" data-i18n="tryTutorial">
+                                开始教学
+                            </button>
+                            <button id="btnReplay" class="btn ghost" data-i18n="replayLastRun">
+                                重播上一局
+                            </button>
+                        </div>
+                        <div class="hotkey-hint" aria-hidden="true">
+                            <span
+                                >手机：全屏拖动移动 · 右上暂停<br />电脑：WASD 移动 · P / Esc 暂停 ·
+                                M 静音</span
+                            >
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 /**
  * @module meta
- * Permanent upgrades, seven-day check-in, daily quests and per-run events.
+ * Seven-day check-in, daily quests, coin wallet and per-run events.
  * No network clock or account is assumed: all progress belongs to this browser.
  */
 import { BALANCE, formatNumber } from './config.js';
@@ -8,14 +8,6 @@ import { saveSave } from './storage.js';
 import { t } from './i18n.js';
 import { iconHtml } from './art.js';
 
-const META_KEYS = Object.freeze(['attack', 'health', 'speed', 'experience', 'fortune']);
-const META_ICONS = Object.freeze({
-    attack: 'might',
-    health: 'heart',
-    speed: 'boots',
-    experience: 'crystal',
-    fortune: 'coin'
-});
 const EVENTS = Object.freeze(['doubleExp', 'coinRain', 'earlyBoss']);
 
 export function localDateKey(date = new Date()) {
@@ -23,10 +15,6 @@ export function localDateKey(date = new Date()) {
     const m = String(date.getMonth() + 1).padStart(2, '0');
     const d = String(date.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
-}
-
-export function metaUpgradeCost(level) {
-    return Math.floor(BALANCE.META_BASE_COST * Math.pow(BALANCE.META_COST_GROWTH, level));
 }
 
 export function createDailyQuests(date = localDateKey()) {
@@ -74,7 +62,6 @@ export class MetaSystem {
     }
 
     applyPlayer(player) {
-        player.metaLevels = this.data.upgrades;
         player.affixStats ||= {};
         player.recalculateStats();
     }
@@ -138,9 +125,8 @@ export class MetaSystem {
 
     addCoins(amount) {
         const p = this.game.player;
-        const metaMult = 1 + (this.data.upgrades.fortune || 0) * BALANCE.META_COIN_PER_LEVEL;
         const affixMult = 1 + (p?.affixStats?.coinPct || 0);
-        const gained = Math.max(0, Math.round(amount * metaMult * affixMult));
+        const gained = Math.max(0, Math.round(amount * affixMult));
         this.game.runCoins = (this.game.runCoins || 0) + gained;
         const quest = this.data.quests.items.find((q) => q.id === 'coins');
         if (quest) quest.progress = Math.max(quest.progress, this.game.runCoins);
@@ -162,20 +148,6 @@ export class MetaSystem {
         saveSave(this.game.save);
         this.updateWalletBadge();
         return earned;
-    }
-
-    buy(key) {
-        if (!META_KEYS.includes(key)) return false;
-        const level = this.data.upgrades[key] || 0;
-        if (level >= BALANCE.META_MAX_LEVEL) return false;
-        const cost = metaUpgradeCost(level);
-        if (this.data.wallet < cost) return false;
-        this.data.wallet -= cost;
-        this.data.upgrades[key] = level + 1;
-        saveSave(this.game.save);
-        this.showMeta();
-        this.updateWalletBadge();
-        return true;
     }
 
     claimCheckin() {
@@ -216,7 +188,6 @@ export class MetaSystem {
             const button = event.target.closest('button');
             if (!button) return;
             if (button.dataset.close !== undefined) this.hide();
-            else if (button.dataset.meta) this.buy(button.dataset.meta);
             else if (button.dataset.checkin !== undefined) this.claimCheckin();
             else if (button.dataset.quest) this.claimQuest(button.dataset.quest);
         });
@@ -229,25 +200,6 @@ export class MetaSystem {
     updateWalletBadge() {
         const badge = document.getElementById('menuWallet');
         if (badge) badge.textContent = formatNumber(this.data.wallet);
-    }
-
-    showMeta() {
-        this.ensureHost();
-        const rows = META_KEYS.map((key) => {
-            const level = this.data.upgrades[key] || 0;
-            const maxed = level >= BALANCE.META_MAX_LEVEL;
-            const cost = maxed ? t('maxed') : `金币 ${formatNumber(metaUpgradeCost(level))}`;
-            return `<article class="meta-upgrade">
-                <div class="meta-icon">${iconHtml(META_ICONS[key])}</div>
-                <div><strong>${t(`meta_${key}`)}</strong><small>${t(`metaDesc_${key}`)}</small>
-                <div class="meta-level-bar"><i style="width:${(level / BALANCE.META_MAX_LEVEL) * 100}%"></i></div>
-                <span>Lv.${level}/${BALANCE.META_MAX_LEVEL}</span></div>
-                <button class="btn ${maxed ? 'ghost' : 'primary'}" data-meta="${key}" ${maxed || this.data.wallet < metaUpgradeCost(level) ? 'disabled' : ''}>${cost}</button>
-            </article>`;
-        }).join('');
-        this.host.innerHTML = `<div class="overlay-card meta-card pop-in"><h2>${t('metaTitle')}</h2>${this.walletHtml()}
-            <div class="meta-list">${rows}</div><button class="btn primary" data-close>${t('close')}</button></div>`;
-        this.host.style.display = 'flex';
     }
 
     showDaily() {

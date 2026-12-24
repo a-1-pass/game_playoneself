@@ -40,7 +40,6 @@ export class Player {
         this.invincibleTimer = 0;
         this.dead = false;
         this.affixStats = {};
-        this.metaLevels = {};
         this.unhitTimer = 0; // seconds since last damage taken
         // 后期锁足法阵：短时间减速，离开区域后自动恢复。
         this.snareTimer = 0;
@@ -137,9 +136,8 @@ export class Player {
         const prevReviveCap = this.reviveCap;
         const tier = Math.floor(Math.max(0, this.level - 1) / BALANCE.LEVEL_STEP);
         const levelHp = Math.pow(BALANCE.PLAYER_HP_STEP, tier);
-        const metaHp = 1 + (this.metaLevels.health || 0) * BALANCE.META_HP_PER_LEVEL;
         const affixHp = 1 + (this.affixStats.healthPct || 0);
-        this.maxHp = this.baseMaxHp * this._passiveMult('maxHpMult') * levelHp * metaHp * affixHp;
+        this.maxHp = this.baseMaxHp * this._passiveMult('maxHpMult') * levelHp * affixHp;
         this.hp += this.maxHp - prevMaxHp;
         this.hp = Math.min(this.hp, this.maxHp);
         this.maxShield = (this.affixStats.shield || 0) * levelHp;
@@ -157,12 +155,8 @@ export class Player {
     getDamageMult() {
         const tier = Math.floor(Math.max(0, this.level - 1) / BALANCE.LEVEL_STEP);
         const levelDamage = Math.pow(BALANCE.PLAYER_DAMAGE_STEP, tier);
-        const meta = 1 + (this.metaLevels.attack || 0) * BALANCE.META_ATTACK_PER_LEVEL;
         return (
-            this._passiveMult('damageMult') *
-            levelDamage *
-            meta *
-            (1 + (this.affixStats.damagePct || 0))
+            this._passiveMult('damageMult') * levelDamage * (1 + (this.affixStats.damagePct || 0))
         );
     }
     getAreaMult() {
@@ -180,12 +174,10 @@ export class Player {
         return Math.max(0.02, mult);
     }
     getSpeedMult() {
-        const meta = 1 + (this.metaLevels.speed || 0) * BALANCE.META_SPEED_PER_LEVEL;
-        return this._passiveMult('speedMult') * meta * (1 + (this.affixStats.speedPct || 0));
+        return this._passiveMult('speedMult') * (1 + (this.affixStats.speedPct || 0));
     }
     getExpMult() {
-        const meta = 1 + (this.metaLevels.experience || 0) * BALANCE.META_EXP_PER_LEVEL;
-        return this._passiveMult('expMult') * meta * (1 + (this.affixStats.expPct || 0));
+        return this._passiveMult('expMult') * (1 + (this.affixStats.expPct || 0));
     }
     getMagnetRange() {
         let mult = 1;

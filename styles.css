@@ -1572,24 +1572,22 @@ canvas {
     transform: translate(-50%, 0);
 }
 
-/* Permanent upgrades, check-in and collection */
-.meta-card,
+/* Mining, check-in and collection */
+.mining-card,
 .daily-card,
 .collection-card {
-    width: min(780px, 94vw);
+    width: min(820px, 94vw);
     max-height: 92%;
     overflow-y: auto;
 }
-.meta-list,
 .daily-quests {
     display: grid;
     gap: 10px;
     margin: 14px 0 20px;
 }
-.meta-upgrade,
 .daily-quest {
     display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding: 12px;
@@ -1598,29 +1596,10 @@ canvas {
     border-radius: 16px;
     text-align: left;
 }
-.daily-quest {
-    grid-template-columns: minmax(0, 1fr) auto;
-}
-.meta-upgrade small,
 .daily-quest small {
     display: block;
     margin-top: 4px;
     color: var(--muted);
-}
-.meta-icon {
-    font-size: 32px;
-}
-.meta-level-bar {
-    height: 9px;
-    margin-top: 8px;
-    overflow: hidden;
-    background: #3b234222;
-    border-radius: 99px;
-}
-.meta-level-bar i {
-    display: block;
-    height: 100%;
-    background: linear-gradient(90deg, #4ecdc4, #ffb347);
 }
 .checkin-grid {
     display: grid;
@@ -2820,5 +2799,1502 @@ body {
         animation-duration: 0.001ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
+    }
+}
+
+/* ==========================================================================
+   Town main menu (方案 A · 中央广场四方位建筑环)
+   9:16 stage keeps the artwork and percentage hitboxes perfectly aligned.
+   ========================================================================== */
+#startScreen {
+    background:
+        radial-gradient(circle at 50% 12%, rgba(70, 102, 124, 0.28), transparent 55%),
+        linear-gradient(180deg, #0a1428, #070d1c);
+}
+#startScreen #btnStart.town-gate {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+#startScreen .start-legacy-actions[hidden] {
+    display: none !important;
+}
+.town-stage {
+    position: relative;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    aspect-ratio: 9 / 16;
+    max-height: 100dvh;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+    animation: townStageIn 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.town-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+}
+.town-topbar {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px 26px;
+    background: linear-gradient(
+        180deg,
+        rgba(8, 15, 32, 0.86) 0%,
+        rgba(8, 15, 32, 0.45) 60%,
+        transparent 100%
+    );
+    pointer-events: none;
+}
+.town-title-copy {
+    min-width: 0;
+}
+.town-title-copy .title-kicker {
+    color: #cfe3dc;
+    font-size: clamp(9px, 2.4vw, 12px);
+    letter-spacing: 2px;
+}
+.town-title-copy #startTitle {
+    margin: 2px 0 1px;
+    color: #ffe4a6 !important;
+    font-size: clamp(30px, 8vw, 46px) !important;
+    line-height: 1.1;
+    letter-spacing: 5px;
+    -webkit-text-stroke: 0;
+    text-shadow:
+        0 2px 0 #7a3f12,
+        0 4px 18px rgba(0, 0, 0, 0.75),
+        0 0 18px rgba(255, 196, 102, 0.45) !important;
+    animation: townTitleGlow 2.8s ease-in-out infinite;
+}
+.town-title-copy .subtitle {
+    color: #d7e8e0;
+    font-size: clamp(10px, 2.7vw, 13px);
+    letter-spacing: 0.5px;
+}
+.town-wallet {
+    flex: 0 0 auto;
+    margin: 2px 0 0;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 2px solid #e8c47b;
+    background: linear-gradient(180deg, rgba(28, 43, 62, 0.94), rgba(14, 24, 40, 0.96));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    color: #ffe8b5;
+    font-weight: 800;
+    font-size: clamp(12px, 3vw, 15px);
+}
+.town-wallet img {
+    width: 20px;
+    height: 20px;
+}
+.town-building {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.town-building::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: radial-gradient(ellipse at 50% 62%, rgba(255, 206, 110, 0.32), transparent 72%);
+    opacity: 0;
+    transition: opacity 180ms ease;
+    pointer-events: none;
+}
+.town-building:hover::before,
+.town-building:focus-visible::before,
+.town-building.town-picked::before {
+    opacity: 1;
+}
+.town-building:focus-visible {
+    outline: 3px solid #ffd166;
+    outline-offset: 2px;
+}
+.town-building:active {
+    transform: scale(0.96);
+}
+.town-building.town-picked {
+    animation: townPick 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.town-sign-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 90%;
+    transform: translateX(-50%);
+    transition: transform 200ms ease;
+    pointer-events: none;
+}
+.town-sign {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+    transform-origin: 50% 0;
+    transition: filter 200ms ease;
+}
+.town-building:hover .town-sign-wrap,
+.town-building:focus-visible .town-sign-wrap {
+    transform: translateX(-50%) translateY(-3px) scale(1.04);
+}
+.town-building:hover .town-sign,
+.town-building:focus-visible .town-sign {
+    filter: drop-shadow(0 0 14px rgba(255, 200, 105, 0.75))
+        drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.town-building.town-picked .town-sign {
+    animation: townSignSwing 320ms ease both;
+}
+.town-sign-primary {
+    filter: drop-shadow(0 0 14px rgba(255, 178, 80, 0.65))
+        drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    animation: townSignGlow 2.4s ease-in-out infinite;
+}
+.town-smithy .town-sign-wrap,
+.town-post .town-sign-wrap {
+    width: 94%;
+    bottom: -2%;
+}
+.town-gate .town-sign-wrap {
+    width: 58%;
+    bottom: -2%;
+}
+.town-library .town-sign-wrap {
+    width: 72%;
+    bottom: -5%;
+}
+.town-badge {
+    position: absolute;
+    top: 12%;
+    right: 1%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 2px solid #5a3216;
+    background: linear-gradient(135deg, #ffe08a, #f0a84b);
+    color: #3a1a08;
+    font-size: 10px;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    animation: townBadgePulse 1.6s ease-in-out infinite;
+}
+.town-badge[hidden] {
+    display: none !important;
+}
+/* Building hitboxes matched to the 900x1575 town artwork */
+.town-smithy {
+    left: 3%;
+    top: 24%;
+    width: 36%;
+    height: 20%;
+}
+.town-post {
+    left: 62%;
+    top: 23%;
+    width: 35%;
+    height: 20%;
+}
+.town-gate {
+    left: 19%;
+    top: 37%;
+    width: 62%;
+    height: 30%;
+}
+.town-library {
+    left: 26%;
+    top: 66%;
+    width: 48%;
+    height: 25%;
+}
+@keyframes townStageIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+@keyframes townPick {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.03);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+@keyframes townTitleGlow {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 4px rgba(255, 196, 102, 0.25));
+    }
+    50% {
+        filter: drop-shadow(0 0 12px rgba(255, 196, 102, 0.6));
+    }
+}
+@keyframes townBreath {
+    0%,
+    100% {
+        box-shadow:
+            0 0 18px rgba(255, 160, 70, 0.55),
+            0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    50% {
+        box-shadow:
+            0 0 30px rgba(255, 190, 90, 0.9),
+            0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+}
+@keyframes townBadgePulse {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.12);
+    }
+}
+@keyframes townSignSwing {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    35% {
+        transform: rotate(-2.5deg) scale(1.05);
+    }
+    70% {
+        transform: rotate(1.5deg) scale(1.02);
+    }
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+}
+@keyframes townSignGlow {
+    0%,
+    100% {
+        filter: drop-shadow(0 0 10px rgba(255, 178, 80, 0.5))
+            drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+    50% {
+        filter: drop-shadow(0 0 20px rgba(255, 196, 102, 0.9))
+            drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+}
+
+/* Phone portrait: the frame is the whole stage, desktop aside stays hidden. */
+.town-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.town-aside {
+    display: none;
+}
+
+/* Desktop landscape: wide moonlit scene with the intact 9:16 town in the
+   center and a keyboard/mouse guide on the left. Building hitboxes stay
+   percentage-aligned to .town-frame, so no coordinate changes are needed. */
+#gameContainer:not(.portrait) #startScreen .town-stage {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    max-height: none;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 3vw, 44px);
+    padding: 0 clamp(12px, 2vw, 28px);
+    background: #070d1c;
+}
+#gameContainer:not(.portrait) #startScreen .town-stage::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: url('./assets/ui/town.webp') center / cover no-repeat;
+    filter: blur(28px) saturate(0.85) brightness(0.42);
+    transform: scale(1.08);
+    pointer-events: none;
+}
+#gameContainer:not(.portrait) #startScreen .town-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse at 50% 48%,
+        rgba(8, 15, 32, 0.12),
+        rgba(6, 11, 24, 0.8) 78%
+    );
+    pointer-events: none;
+}
+#gameContainer:not(.portrait) #startScreen .town-frame {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 14px;
+    box-shadow:
+        0 18px 60px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(232, 196, 123, 0.28);
+}
+#gameContainer:not(.portrait) #startScreen .town-aside {
+    display: flex;
+    z-index: 1;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    max-width: 320px;
+    min-width: 0;
+}
+#gameContainer:not(.portrait) .town-aside-right {
+    pointer-events: none;
+}
+.town-guide-card {
+    padding: 20px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(232, 196, 123, 0.32);
+    background: linear-gradient(180deg, rgba(18, 30, 50, 0.88), rgba(10, 18, 34, 0.92));
+    box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.town-aside-title {
+    margin: 0 0 10px;
+    color: #ffe4a6;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.town-aside-title:not(:first-child) {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(232, 196, 123, 0.2);
+}
+.town-key-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #d7e8e0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.town-key-list li {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.town-aside-copy {
+    color: #b9d1c9;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0 0 6px;
+}
+.town-aside-foot {
+    text-align: center;
+    color: #93aeb0;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+@media (max-height: 620px) and (min-width: 701px) {
+    .town-guide-card {
+        padding: 12px 14px;
+    }
+    .town-key-list {
+        gap: 4px;
+        font-size: 12px;
+    }
+    .town-aside-title:not(:first-child) {
+        margin-top: 10px;
+        padding-top: 8px;
+    }
+}
+
+/* Desktop popups: use the extra width so long lists fit without hiding the
+   close button below the fold; keep the close button sticky when scrolling. */
+#gameContainer:not(.portrait) .mining-card,
+#gameContainer:not(.portrait) .daily-card,
+#gameContainer:not(.portrait) .collection-card {
+    max-height: calc(100% - 28px);
+}
+#gameContainer:not(.portrait) .collection-card .affix-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+#gameContainer:not(.portrait) .overlay-card [data-close] {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+}
+#gameContainer:not(.portrait) .mine-scene {
+    width: min(100%, 500px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Smithy mining panel */
+.mining-card {
+    color: #f3ead8;
+    background: linear-gradient(180deg, #162238, #0d1528);
+    border: 2px solid #7a5a30;
+}
+.mining-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0 8px;
+    background: linear-gradient(180deg, #162238 75%, transparent);
+}
+.mining-card h2 {
+    color: #ffe4a6;
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+#gameContainer:not(.portrait) .mining-card [data-close],
+.mining-card [data-close] {
+    position: static;
+    flex: 0 0 auto;
+    min-width: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.mine-back {
+    display: block;
+    width: 116px;
+    cursor: pointer;
+    transition:
+        transform 180ms ease,
+        filter 180ms ease;
+}
+.mine-back img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+.mine-back:hover,
+.mine-back:focus-visible {
+    transform: translateY(-2px) scale(1.04);
+    filter: drop-shadow(0 0 10px rgba(255, 200, 105, 0.6));
+}
+.mine-back:active {
+    transform: scale(0.96);
+}
+.mining-card .wallet-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid #e8c47b;
+    background: rgba(10, 18, 34, 0.8);
+    color: #ffe4a6;
+    font-weight: 800;
+}
+.mine-scene {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 12px 0 14px;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 2px solid #7a5a30;
+    background: url('./assets/ui/mine-scene.webp') center / cover no-repeat #0e172a;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+.mine-vein {
+    position: absolute;
+    left: 50%;
+    bottom: 8%;
+    width: 96px;
+    height: 96px;
+    transform: translateX(-50%);
+}
+.mine-vein img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+}
+.mine-pickaxe {
+    position: absolute;
+    right: 22%;
+    top: 8%;
+    width: 104px;
+    height: 104px;
+    object-fit: contain;
+    transform-origin: 72% 72%;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.mine-sparks i {
+    position: absolute;
+    left: 50%;
+    top: 54%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6c8, #ffb347 65%, transparent);
+    opacity: 0;
+    pointer-events: none;
+}
+.mine-sparks i:nth-child(1) {
+    --dx: -64px;
+    --dy: -48px;
+}
+.mine-sparks i:nth-child(2) {
+    --dx: -38px;
+    --dy: -76px;
+}
+.mine-sparks i:nth-child(3) {
+    --dx: 0px;
+    --dy: -90px;
+}
+.mine-sparks i:nth-child(4) {
+    --dx: 38px;
+    --dy: -72px;
+}
+.mine-sparks i:nth-child(5) {
+    --dx: 64px;
+    --dy: -44px;
+}
+.mine-sparks i:nth-child(6) {
+    --dx: 18px;
+    --dy: -56px;
+}
+.mine-result {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 16px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 8px;
+    max-width: 92%;
+    padding: 6px 14px 6px 8px;
+    border-radius: 14px;
+    border: 2px solid var(--ore-color, #ffe4a6);
+    background: rgba(10, 18, 34, 0.92);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--ore-color, #ffd24d) 45%, transparent);
+    animation: mineResultPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.mine-result img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+.mine-result span {
+    color: #b9d1c9;
+    font-size: 12px;
+}
+.mine-result strong {
+    color: var(--ore-color, #ffe4a6);
+    font-size: 16px;
+}
+.mine-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin: 0 auto 12px;
+}
+.mine-sign-button {
+    display: block;
+    width: 220px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        transform 180ms ease,
+        filter 180ms ease;
+}
+.mine-sign-button img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+.mine-sign-button:hover:not(:disabled),
+.mine-sign-button:focus-visible:not(:disabled) {
+    transform: translateY(-3px) scale(1.04);
+    filter: drop-shadow(0 0 16px rgba(255, 196, 102, 0.7));
+}
+.mine-sign-button:active:not(:disabled) {
+    transform: scale(0.96);
+}
+.mine-sign-button:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.65) brightness(0.65);
+}
+.mine-cost {
+    color: #ffe4a6;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+.mine-range-note {
+    color: #9fb2c4;
+    font-size: 11px;
+    text-align: center;
+}
+.ore-purity-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--grade-color, #9ec6e8) 70%, transparent);
+    background: color-mix(in srgb, var(--grade-color, #9ec6e8) 16%, rgba(10, 18, 34, 0.9));
+    color: var(--grade-color, #dff0e8);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.mine-result-stats {
+    max-width: 100%;
+}
+.forge-ore-range {
+    display: block;
+    margin-top: 3px;
+    color: #8ea5ba;
+    font-size: 10px;
+}
+.mine-collection-title {
+    margin: 10px 0 12px;
+    color: #ffe4a6;
+    font-size: 16px;
+}
+.mine-collection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.ore-group h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    color: var(--ore-color);
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+.ore-group h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--ore-color) 40%, transparent);
+}
+.ore-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+.ore-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--ore-color) 45%, transparent);
+    background: rgba(255, 255, 255, 0.04);
+    text-align: center;
+}
+.ore-cell img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+.ore-cell strong {
+    color: #f3ead8;
+    font-size: 12px;
+}
+.ore-cell small {
+    color: var(--ore-color);
+    font-size: 10px;
+}
+.ore-cell em {
+    color: #8a9aab;
+    font-size: 9px;
+    font-style: normal;
+}
+.mine-scene.is-mining .mine-pickaxe {
+    animation: mineSwing 820ms ease-in-out both;
+}
+.mine-scene.is-mining .mine-vein {
+    animation: mineVeinShake 820ms ease-in-out both;
+}
+.mine-scene.is-mining .mine-sparks i {
+    animation: mineSpark 820ms ease-out both;
+}
+.mine-scene.is-mining .mine-sparks i:nth-child(2) {
+    animation-delay: 40ms;
+}
+.mine-scene.is-mining .mine-sparks i:nth-child(3) {
+    animation-delay: 80ms;
+}
+.mine-scene.is-mining .mine-sparks i:nth-child(4) {
+    animation-delay: 50ms;
+}
+.mine-scene.is-mining .mine-sparks i:nth-child(5) {
+    animation-delay: 20ms;
+}
+.mine-scene.is-mining .mine-sparks i:nth-child(6) {
+    animation-delay: 100ms;
+}
+@keyframes mineSwing {
+    0% {
+        transform: translate(12px, -16px) rotate(26deg);
+    }
+    22% {
+        transform: translate(-26px, 34px) rotate(-42deg);
+    }
+    36% {
+        transform: translate(8px, -10px) rotate(18deg);
+    }
+    58% {
+        transform: translate(-28px, 38px) rotate(-46deg);
+    }
+    76%,
+    100% {
+        transform: translate(12px, -16px) rotate(26deg);
+    }
+}
+@keyframes mineVeinShake {
+    0%,
+    18%,
+    36%,
+    54%,
+    100% {
+        transform: translateX(-50%) scale(1);
+    }
+    22% {
+        transform: translateX(-52%) scale(1.09) rotate(-3deg);
+    }
+    28% {
+        transform: translateX(-48%) scale(0.96) rotate(2deg);
+    }
+    58% {
+        transform: translateX(-52%) scale(1.12) rotate(-4deg);
+    }
+    66% {
+        transform: translateX(-48%) scale(0.95) rotate(2deg);
+    }
+}
+@keyframes mineSpark {
+    0%,
+    18% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.4);
+    }
+    24% {
+        opacity: 1;
+    }
+    45% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.2);
+    }
+    56% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.4);
+    }
+    62% {
+        opacity: 1;
+    }
+    86%,
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.3);
+    }
+}
+@keyframes mineResultPop {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) scale(0.7) translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1) translateY(0);
+    }
+}
+@media (max-width: 700px) {
+    .mine-vein {
+        width: 72px;
+        height: 72px;
+    }
+    .mine-pickaxe {
+        width: 78px;
+        height: 78px;
+        right: 10%;
+    }
+    .mine-sign-button {
+        width: 180px;
+    }
+    .mine-back {
+        width: 92px;
+    }
+    .ore-grid {
+        gap: 5px;
+    }
+    .ore-cell {
+        padding: 6px 2px;
+    }
+    .ore-cell img {
+        width: 40px;
+        height: 40px;
+    }
+    .ore-cell strong {
+        font-size: 10px;
+    }
+    .ore-cell em {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mine-scene.is-mining .mine-pickaxe,
+    .mine-scene.is-mining .mine-vein,
+    .mine-scene.is-mining .mine-sparks i {
+        animation-duration: 0.001ms;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Smithy forging: wood tabs, furnace / anvil scenes, parts & equipment
+   --------------------------------------------------------------------------- */
+.forge-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 10px;
+}
+.forge-tab {
+    min-height: 44px;
+    padding: 6px 4px;
+    border: 2px solid #6b4b28;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #3b2a1c, #261a12);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 226, 170, 0.22),
+        0 3px 8px rgba(0, 0, 0, 0.45);
+    color: #d9bd8c;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition:
+        transform 150ms ease,
+        filter 150ms ease;
+}
+.forge-tab:hover {
+    transform: translateY(-2px);
+    color: #ffe4a6;
+}
+.forge-tab.is-active {
+    border-color: #e8c47b;
+    background: linear-gradient(180deg, #74502b, #4a311a);
+    color: #ffe8b8;
+    box-shadow:
+        0 0 14px rgba(255, 186, 88, 0.35),
+        inset 0 1px 0 rgba(255, 235, 190, 0.35);
+}
+.forge-view-title {
+    margin: 4px 0 2px;
+    color: #ffe4a6;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+}
+.forge-notice {
+    margin: 6px 0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #e8c47b;
+    background: rgba(255, 196, 102, 0.14);
+    color: #ffe4a6;
+    font-size: 12px;
+    text-align: center;
+}
+.forge-scene {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 10px 0 12px;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 2px solid #7a5a30;
+    background: center / cover no-repeat #101a2d;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+.forge-scene-smelt {
+    background-image: url('./assets/ui/forge-smelt.webp');
+}
+.forge-scene-assemble {
+    background-image: url('./assets/ui/forge-assemble.webp');
+}
+#gameContainer:not(.portrait) .forge-scene {
+    width: min(100%, 500px);
+    margin-left: auto;
+    margin-right: auto;
+}
+.forge-ore-drop {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 14%;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+}
+.forge-fire-flare {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff2b0, #ff9b32 45%, transparent 72%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+    pointer-events: none;
+}
+.forge-hammer {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 8%;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    transform-origin: 70% 70%;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.forge-scene.is-smelting .forge-ore-drop {
+    animation: forgeOreDrop 900ms ease-in both;
+}
+.forge-scene.is-smelting .forge-fire-flare {
+    animation: forgeFlare 900ms ease-out both;
+}
+.forge-scene.is-smelting .mine-sparks i {
+    animation: mineSpark 900ms ease-out 300ms both;
+}
+.forge-scene.is-assembling .forge-hammer {
+    animation: forgeHammer 780ms ease-in-out both;
+}
+.forge-scene.is-assembling .mine-sparks i {
+    animation: mineSpark 780ms ease-out 180ms both;
+}
+.forge-scene-result,
+.forge-preview-card {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 88%;
+    padding: 6px 14px 6px 8px;
+    border-radius: 12px;
+    border: 2px solid var(--ore-color, #ffe4a6);
+    background: rgba(10, 18, 34, 0.9);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--ore-color, #ffd24d) 40%, transparent);
+    animation: mineResultPop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.forge-scene-result img,
+.forge-preview-card .equip-icon {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+}
+.forge-scene-result strong,
+.forge-preview-card strong {
+    display: block;
+    color: var(--ore-color, #ffe4a6);
+    font-size: 14px;
+}
+.forge-selected-ore,
+.forge-preview-card {
+    text-align: left;
+}
+.forge-selected-ore {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    margin: 0 0 10px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--ore-color) 55%, transparent);
+    background: rgba(255, 255, 255, 0.05);
+}
+.forge-selected-ore img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+.forge-selected-ore strong {
+    display: block;
+    font-size: 13px;
+    color: var(--ore-color);
+}
+.forge-stat-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+.forge-stat {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #dff0e8;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.forge-stat[data-stat='speed'] {
+    color: #9be8ff;
+}
+.forge-stat[data-stat='hp'],
+.forge-stat[data-stat='regen'] {
+    color: #9df0a8;
+}
+.forge-stat[data-stat='attack'] {
+    color: #ffb285;
+}
+.forge-stat[data-stat='exp'] {
+    color: #d7b4ff;
+}
+.forge-stat[data-stat='defense'] {
+    color: #ffe08a;
+}
+.forge-ore-picker {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.forge-ore-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 5px 2px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--ore-color) 40%, transparent);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f3ead8;
+    cursor: pointer;
+}
+.forge-ore-choice img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+.forge-ore-choice span {
+    font-size: 10px;
+    white-space: nowrap;
+}
+.forge-ore-choice small {
+    color: var(--ore-color);
+    font-size: 10px;
+}
+.forge-ore-choice.is-selected {
+    border: 2px solid var(--ore-color);
+    background: color-mix(in srgb, var(--ore-color) 18%, #101a2d);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--ore-color) 35%, transparent);
+}
+.forge-ore-choice:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+}
+.forge-part-bag,
+.forge-equip-bag {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.forge-part-chip,
+.forge-equip-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--ore-color) 45%, transparent);
+    background: rgba(255, 255, 255, 0.045);
+    text-align: left;
+}
+.forge-part-chip img,
+.forge-equip-card .equip-icon {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+}
+.forge-part-meta,
+.forge-equip-meta {
+    min-width: 0;
+}
+.forge-part-meta strong,
+.forge-equip-meta strong {
+    display: block;
+    color: var(--ore-color, #ffe4a6);
+    font-size: 12px;
+}
+.forge-part-meta small,
+.forge-equip-meta small {
+    display: block;
+    color: #9fb2c4;
+    font-size: 10px;
+}
+.forge-resonance {
+    color: #ffe08a !important;
+}
+.forge-empty,
+.forge-empty-inline {
+    grid-column: 1 / -1;
+    padding: 14px;
+    color: #8a9aab;
+    font-size: 12px;
+    text-align: center;
+}
+.forge-type-tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin: 4px 0 10px;
+}
+.forge-type-tab {
+    min-height: 40px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    border: 1px solid #6b4b28;
+    background: rgba(59, 42, 28, 0.8);
+    color: #d9bd8c;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.forge-type-tab.is-active {
+    border-color: #e8c47b;
+    background: linear-gradient(180deg, #74502b, #4a311a);
+    color: #ffe8b8;
+}
+.forge-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.forge-slot-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.forge-slot-label {
+    color: #ffe4a6;
+    font-size: 12px;
+    font-weight: 800;
+}
+.forge-slot-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.forge-slot-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 94px;
+    padding: 5px 4px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--ore-color) 40%, transparent);
+    background: rgba(255, 255, 255, 0.045);
+    color: #f3ead8;
+    cursor: pointer;
+}
+.forge-slot-choice img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+.forge-slot-choice span {
+    color: var(--ore-color);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.forge-slot-choice small {
+    font-size: 9px;
+}
+.forge-slot-choice.is-selected {
+    border: 2px solid var(--ore-color);
+    background: color-mix(in srgb, var(--ore-color) 18%, #101a2d);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--ore-color) 35%, transparent);
+}
+.forge-total-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: 1px solid #7a5a30;
+    background: rgba(255, 196, 102, 0.08);
+}
+.forge-total-stats strong {
+    color: #ffe4a6;
+    font-size: 13px;
+}
+.forge-equip-slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.forge-equip-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 112px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: 1px solid #5b6b85;
+    background: rgba(10, 18, 34, 0.55);
+    text-align: center;
+}
+.forge-equip-slot.is-filled {
+    border-color: var(--ore-color);
+    box-shadow: inset 0 0 14px color-mix(in srgb, var(--ore-color) 16%, transparent);
+}
+.forge-equip-slot .equip-icon {
+    width: 72px;
+    height: 72px;
+    margin: 2px auto;
+}
+.forge-equip-slot strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.forge-equip-slot-title {
+    color: #9fb2c4;
+    font-size: 11px;
+}
+.forge-equip-slot strong {
+    color: var(--ore-color, #ffe4a6);
+    font-size: 10px;
+}
+.forge-equip-slot-empty {
+    margin: auto;
+    color: #5b6b85;
+    font-size: 12px;
+}
+.forge-equip-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.forge-equip-card.is-equipped {
+    border-color: #ffe4a6;
+    background: rgba(255, 196, 102, 0.12);
+}
+.forge-mini-btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #e8c47b;
+    background: linear-gradient(180deg, #74502b, #4a311a);
+    color: #ffe8b8;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.forge-mini-btn:hover {
+    filter: brightness(1.15);
+}
+.ore-cell {
+    cursor: pointer;
+    font-family: inherit;
+}
+.ore-cell:hover:not(:disabled) {
+    border-color: var(--ore-color);
+    background: color-mix(in srgb, var(--ore-color) 14%, #101a2d);
+}
+
+/* Layered part sprites form one composite equipment icon (10^N style combos). */
+.equip-icon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 0 0 auto;
+    aspect-ratio: 1;
+}
+.equip-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+}
+.equip-weapon .layer-blade {
+    transform: translateY(-25%) scale(0.78);
+}
+.equip-weapon .layer-guard {
+    transform: translateY(3%) scale(0.65);
+}
+.equip-weapon .layer-grip {
+    transform: translateY(27%) scale(0.78);
+}
+.equip-helmet .layer-helmcrest {
+    transform: translateY(-30%) scale(0.72);
+}
+.equip-armor .layer-pauldron {
+    transform: translateY(-25%) scale(0.88);
+}
+.equip-boots .layer-bootsole {
+    transform: translateY(20%) scale(0.78);
+}
+.equip-shield .layer-shieldemblem {
+    transform: scale(0.56);
+}
+.equip-ring .layer-ringgem {
+    transform: translateY(-22%) scale(0.5);
+}
+.equip-necklace .layer-neckpendant {
+    transform: translateY(24%) scale(0.58);
+}
+@keyframes forgeOreDrop {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-40px) scale(1.1);
+    }
+    25% {
+        opacity: 1;
+    }
+    65% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(70px) scale(0.75) rotate(40deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(95px) scale(0.3) rotate(80deg);
+    }
+}
+@keyframes forgeFlare {
+    0%,
+    20% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    60% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(1.15);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+    }
+}
+@keyframes forgeHammer {
+    0% {
+        opacity: 0;
+        transform: translate(-30%, -30%) rotate(-55deg);
+    }
+    18% {
+        opacity: 1;
+    }
+    40% {
+        transform: translate(-8%, 20%) rotate(35deg);
+    }
+    58% {
+        transform: translate(-28%, -24%) rotate(-50deg);
+    }
+    78% {
+        transform: translate(-6%, 24%) rotate(40deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-30%, -30%) rotate(-55deg);
+    }
+}
+@media (max-width: 700px) {
+    .forge-tab {
+        font-size: 12px;
+        min-height: 44px;
+    }
+    .forge-ore-picker {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .forge-type-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .forge-equip-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #gameContainer.smithy-open .cheat-icon {
+        visibility: hidden;
+        pointer-events: none;
+    }
+    .forge-part-bag,
+    .forge-equip-bag {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .forge-scene.is-smelting .forge-ore-drop,
+    .forge-scene.is-smelting .forge-fire-flare,
+    .forge-scene.is-smelting .mine-sparks i,
+    .forge-scene.is-assembling .forge-hammer,
+    .forge-scene.is-assembling .mine-sparks i {
+        animation-duration: 0.001ms;
     }
 }
