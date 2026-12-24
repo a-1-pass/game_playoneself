@@ -153,8 +153,7 @@ async function main() {
             boss.x = g.player.x + 225;
             boss.y = g.player.y - 150;
             g.onBossAbility({ ...boss, type: bossDef, bossPhase: 1 });
-            g.camera.worldX = Math.max(0, g.player.x - 600);
-            g.camera.worldY = Math.max(0, g.player.y - 400);
+            g._updateCamera();
         });
         await page.waitForTimeout(160);
         await page.screenshot({ path: path.join(SHOTS, 'art-mobile-pressure.png') });
@@ -172,8 +171,92 @@ async function main() {
         assert.ok(audit.pageWidth <= audit.viewport[0], JSON.stringify(audit));
         assert.deepEqual(audit.brokenImages, []);
         assert.equal(audit.emojiOrSvg, false);
+
+        // Regression matrix for short, compact and large portrait phones.
+        const layouts = [];
+        for (const [width, height] of [
+            [320, 568],
+            [360, 640],
+            [430, 932]
+        ]) {
+            const phone = await browser.newPage({
+                viewport: { width, height },
+                isMobile: true,
+                hasTouch: true,
+                deviceScaleFactor: 1
+            });
+            phone.on('pageerror', (error) => errors.push(error.message));
+            await phone.addInitScript(() => {
+                localStorage.setItem(
+                    'vs_clone_save_v2',
+                    JSON.stringify({
+                        flags: { howToSeen: true, tutorialDone: true, pwaPromptSeen: true },
+                        settings: { locale: 'zh' },
+                        cheats: { iconVisible: false }
+                    })
+                );
+            });
+            await phone.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
+            await phone.waitForFunction(() => !!window.__vsGame);
+            const menu = await phone.evaluate(() => {
+                const card = document.querySelector('.start-card').getBoundingClientRect();
+                return { top: card.top, bottom: card.bottom };
+            });
+            assert.ok(
+                menu.top >= 0 && menu.bottom <= height,
+                JSON.stringify({ width, height, menu })
+            );
+            if (width === 320) {
+                await phone.screenshot({ path: path.join(SHOTS, 'art-small-menu.png') });
+            }
+            await phone.tap('#btnStart');
+            await phone.waitForTimeout(200);
+            assert.equal(await phone.locator('#levelUpMenu').isVisible(), true);
+            await phone.locator('.upgrade-option').first().tap();
+            await phone.waitForTimeout(350);
+            const layout = await phone.evaluate(() => {
+                const rect = (selector) => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return {
+                        left: r.left,
+                        top: r.top,
+                        right: r.right,
+                        bottom: r.bottom,
+                        width: r.width,
+                        height: r.height
+                    };
+                };
+                const container = rect('#gameContainer');
+                const canvas = rect('#gameCanvas');
+                const topLeft = rect('#topLeft');
+                const topRight = rect('#topRight');
+                const internal = document.getElementById('gameCanvas');
+                return {
+                    viewport: [innerWidth, innerHeight],
+                    pageWidth: document.documentElement.scrollWidth,
+                    container,
+                    canvas,
+                    topLeft,
+                    topRight,
+                    internal: [internal.width, internal.height]
+                };
+            });
+            assert.equal(layout.pageWidth, width);
+            assert.equal(layout.internal[0], 600);
+            assert.ok(Math.abs(layout.container.width - width) < 1);
+            assert.ok(Math.abs(layout.container.height - height) < 1);
+            assert.ok(Math.abs(layout.canvas.width - width) < 1);
+            assert.ok(Math.abs(layout.canvas.height - height) < 1);
+            assert.ok(layout.topLeft.right <= layout.topRight.left, JSON.stringify(layout));
+            assert.ok(layout.topLeft.top >= 0 && layout.topRight.right <= width);
+            if (width === 320) {
+                await phone.screenshot({ path: path.join(SHOTS, 'art-small-game.png') });
+            }
+            layouts.push(layout);
+            await phone.close();
+        }
         assert.deepEqual(errors, []);
-        console.log(JSON.stringify({ ok: true, touch, audit, errors }, null, 2));
+        console.log(JSON.stringify({ ok: true, touch, audit, layouts, errors }, null, 2));
     } finally {
         await browser.close();
         server.kill('SIGTERM');

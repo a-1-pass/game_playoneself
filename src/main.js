@@ -582,13 +582,30 @@ export class Game {
     _resize() {
         const container = document.getElementById('gameContainer');
         if (!container) return;
-        const w = Math.min(window.innerWidth - 16, CONFIG.CANVAS_WIDTH);
-        const h = Math.min(window.innerHeight - 16, CONFIG.CANVAS_HEIGHT);
-        const scale = Math.min(w / CONFIG.CANVAS_WIDTH, h / CONFIG.CANVAS_HEIGHT);
-        const portrait = window.innerWidth <= 700 && window.innerHeight > window.innerWidth;
+        const viewportW = Math.max(1, window.innerWidth);
+        const viewportH = Math.max(1, window.innerHeight);
+        const portrait = viewportW <= 700 && viewportH > viewportW;
+        const margin = portrait ? 0 : 16;
+        const availableW = Math.max(1, viewportW - margin);
+        const availableH = Math.max(1, viewportH - margin);
+
+        // Portrait phones use a real portrait viewport instead of shrinking a
+        // 1200×800 landscape canvas into a short strip. World units, collision
+        // and movement stay unchanged; only the camera projection adapts.
+        const width = portrait ? 600 : 1200;
+        const height = portrait
+            ? Math.min(CONFIG.ARENA_HEIGHT, Math.round((width * availableH) / availableW))
+            : 800;
+        CONFIG.CANVAS_WIDTH = width;
+        CONFIG.CANVAS_HEIGHT = height;
+        if (this.canvas.width !== width) this.canvas.width = width;
+        if (this.canvas.height !== height) this.canvas.height = height;
+
         container.classList.toggle('portrait', portrait);
-        container.style.width = `${portrait ? w : CONFIG.CANVAS_WIDTH * scale}px`;
-        container.style.height = `${portrait ? h : CONFIG.CANVAS_HEIGHT * scale}px`;
+        const scale = Math.min(availableW / width, availableH / height);
+        container.style.width = `${portrait ? viewportW : width * scale}px`;
+        container.style.height = `${portrait ? viewportH : height * scale}px`;
+        this._updateCamera();
     }
 
     start() {
